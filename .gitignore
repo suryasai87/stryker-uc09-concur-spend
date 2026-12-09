@@ -1,0 +1,13 @@
+node_modules/
+frontend/node_modules/
+app/static/
+__pycache__/
+*.pyc
+.venv/
+.databricks/
+.pytest_cache/
+.ruff_cache/
+dist/
+*.log
+.env
+.local/

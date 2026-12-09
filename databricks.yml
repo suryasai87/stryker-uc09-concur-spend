@@ -1,0 +1,42 @@
+# Declarative Automation Bundle for Stryker UC09 (Concur spend, masked + org-hierarchy RLS)
+bundle:
+  name: stryker-uc09-concur-spend
+
+include:
+  - resources/*.yml
+
+sync:
+  include:
+    - app/static/**
+
+variables:
+  app_name:
+    description: Databricks App name (workspace-global, <=30 chars)
+    default: stryker-uc09-concur-spend
+  catalog:
+    default: serverless_stable_bico5u_catalog
+  schema:
+    default: stryker_uc09_concur_spend
+  warehouse_id:
+    default: caa78c73ee203340
+  lakebase_project:
+    default: stryker-demo
+  lakebase_branch:
+    default: projects/stryker-demo/branches/production
+  lakebase_database:
+    default: projects/stryker-demo/branches/production/databases/databricks-postgres
+  lakebase_endpoint:
+    default: projects/stryker-demo/branches/production/endpoints/primary
+  pg_schema:
+    default: stryker_uc09_concur_spend
+  bootstrap_admins:
+    description: Comma-separated emails of bootstrap admins; set at deploy time from `databricks current-user me` (never a literal)
+  deployer_email:
+    description: Email of the deployer, seeded as a senior leader in the synthetic Workday tree (set at deploy time)
+
+targets:
+  fevm:
+    default: true
+    workspace:
+      host: https://fevm-serverless-stable-bico5u.cloud.databricks.com
+      root_path: ~/.bundle/${bundle.name}/${bundle.target}

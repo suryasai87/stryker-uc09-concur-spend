@@ -1,0 +1,249 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ============================================================
+   Concur Spend · Stryker — design tokens (HSL triplets).
+   Re-skin the whole app from TWO variables: --brand-h / --brand-s (Stryker-ish gold).
+   Databricks lava / orange / teal are reserved for platform accents (flow lanes, Lakebase).
+   Source-pill colours: success = OBO, info = app rule, violet = view as, warning = synthetic.
+   ============================================================ */
+:root,
+.dark {
+  --radius: 0.65rem;
+
+  --brand-h: 40;
+  --brand-s: 96%;
+
+  /* Dark (default) — deep navy */
+  --background: 218 44% 7%;
+  --foreground: 210 25% 97%;
+  --card: 218 38% 11%;
+  --card-foreground: 210 25% 97%;
+  --popover: 218 40% 10%;
+  --popover-foreground: 210 25% 97%;
+  --primary: var(--brand-h) var(--brand-s) 54%;
+  --primary-foreground: 218 60% 8%;
+  --secondary: 218 30% 16%;
+  --secondary-foreground: 210 20% 96%;
+  --muted: 218 28% 15%;
+  --muted-foreground: 215 18% 74%;
+  --accent: 218 30% 17%;
+  --accent-foreground: 210 25% 97%;
+  --border: 218 26% 20%;
+  --input: 218 26% 22%;
+  --ring: var(--brand-h) var(--brand-s) 60%;
+
+  --success: 145 63% 49%;
+  --success-foreground: 145 80% 8%;
+  --warning: 38 96% 56%;
+  --warning-foreground: 38 90% 8%;
+  --destructive: 2 86% 62%;
+  --destructive-foreground: 0 0% 100%;
+  --info: 212 92% 66%;
+  --info-foreground: 212 80% 8%;
+  --violet: 263 85% 72%;
+  --violet-foreground: 263 90% 10%;
+
+  /* Databricks brand accents */
+  --db-orange: 20 100% 60%;
+  --db-lava: 6 100% 57%;
+  --db-teal: 174 100% 39%;
+
+  --sidebar: 218 48% 8%;
+  --sidebar-foreground: 210 20% 88%;
+  --sidebar-border: 218 28% 16%;
+  --sidebar-accent: var(--brand-h) var(--brand-s) 54%;
+
+  --shadow-color: 218 70% 2%;
+  color-scheme: dark;
+}
+
+.light {
+  --background: 210 33% 97%;
+  --foreground: 218 45% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 218 45% 11%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 218 45% 11%;
+  --primary: 34 92% 34%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 210 30% 92%;
+  --secondary-foreground: 218 45% 12%;
+  --muted: 210 26% 93%;
+  --muted-foreground: 218 16% 32%;
+  --accent: 210 30% 91%;
+  --accent-foreground: 218 45% 12%;
+  --border: 218 22% 84%;
+  --input: 218 22% 80%;
+  --ring: 34 92% 38%;
+
+  --success: 145 63% 30%;
+  --success-foreground: 0 0% 100%;
+  --warning: 32 92% 36%;
+  --warning-foreground: 0 0% 100%;
+  --destructive: 2 74% 46%;
+  --destructive-foreground: 0 0% 100%;
+  --info: 212 80% 42%;
+  --info-foreground: 0 0% 100%;
+  --violet: 263 64% 50%;
+  --violet-foreground: 0 0% 100%;
+
+  --db-teal: 174 100% 28%;
+
+  --sidebar: 210 36% 95%;
+  --sidebar-foreground: 218 34% 20%;
+  --sidebar-border: 218 22% 86%;
+  --sidebar-accent: 34 92% 34%;
+
+  --shadow-color: 218 40% 40%;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-success: hsl(var(--success));
+  --color-success-foreground: hsl(var(--success-foreground));
+  --color-warning: hsl(var(--warning));
+  --color-warning-foreground: hsl(var(--warning-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-info: hsl(var(--info));
+  --color-info-foreground: hsl(var(--info-foreground));
+  --color-violet: hsl(var(--violet));
+  --color-violet-foreground: hsl(var(--violet-foreground));
+  --color-db-lava: hsl(var(--db-lava));
+  --color-db-orange: hsl(var(--db-orange));
+  --color-db-teal: hsl(var(--db-teal));
+  --color-sidebar: hsl(var(--sidebar));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+
+  --font-sans: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  /* Progressive UI type scale → utilities text-ui-2xs … text-ui-2xl */
+  --text-ui-2xs: var(--ui-2xs);
+  --text-ui-xs: var(--ui-xs);
+  --text-ui-sm: var(--ui-sm);
+  --text-ui-base: var(--ui-base);
+  --text-ui-md: var(--ui-md);
+  --text-ui-lg: var(--ui-lg);
+  --text-ui-xl: var(--ui-xl);
+  --text-ui-2xl: var(--ui-2xl);
+}
+
+/* ---------- Progressive type scaling (base = laptop; every token bumps together at 1280 / 1600 / 1920 / 2560) ---------- */
+:root {
+  --font-size: 14px;
+  --ui-2xs: 10px;
+  --ui-xs: 11px;
+  --ui-sm: 12px;
+  --ui-base: 13px;
+  --ui-md: 14px;
+  --ui-lg: 16px;
+  --ui-xl: 19px;
+  --ui-2xl: 24px;
+}
+@media (min-width: 1280px) {
+  :root { --font-size: 14.5px; --ui-2xs: 10.5px; --ui-xs: 11.5px; --ui-sm: 12.5px; --ui-base: 13.5px; --ui-md: 14.5px; --ui-lg: 16.5px; --ui-xl: 20px; --ui-2xl: 25px; }
+}
+@media (min-width: 1600px) {
+  :root { --font-size: 15px; --ui-2xs: 11px; --ui-xs: 12px; --ui-sm: 13px; --ui-base: 14px; --ui-md: 15px; --ui-lg: 17px; --ui-xl: 21px; --ui-2xl: 27px; }
+}
+@media (min-width: 1920px) {
+  :root { --font-size: 16px; --ui-2xs: 11.5px; --ui-xs: 12.5px; --ui-sm: 13.5px; --ui-base: 15px; --ui-md: 16px; --ui-lg: 18px; --ui-xl: 22px; --ui-2xl: 29px; }
+}
+@media (min-width: 2560px) {
+  :root { --font-size: 18px; --ui-2xs: 13px; --ui-xs: 14px; --ui-sm: 15px; --ui-base: 17px; --ui-md: 18px; --ui-lg: 20px; --ui-xl: 25px; --ui-2xl: 33px; }
+}
+
+/* The same scale under the --text-ui-* names, for modules that read it directly (text-[length:var(--text-ui-sm)]). */
+:root {
+  --text-ui-2xs: var(--ui-2xs); --text-ui-xs: var(--ui-xs); --text-ui-sm: var(--ui-sm); --text-ui-base: var(--ui-base);
+  --text-ui-md: var(--ui-md); --text-ui-lg: var(--ui-lg); --text-ui-xl: var(--ui-xl); --text-ui-2xl: var(--ui-2xl);
+}
+
+html { font-size: var(--font-size); }
+
+@layer base {
+  * { border-color: hsl(var(--border)); }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  select, input, textarea { color: inherit; }
+  select option { background: hsl(var(--popover)); color: hsl(var(--popover-foreground)); }
+}
+
+body {
+  margin: 0;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+.app-ambient {
+  background:
+    radial-gradient(1100px 560px at 6% -12%, hsl(var(--primary) / 0.10), transparent 58%),
+    radial-gradient(900px 480px at 100% 0%, hsl(var(--info) / 0.07), transparent 55%);
+}
+
+.glass {
+  background: linear-gradient(180deg, hsl(var(--card) / 0.92), hsl(var(--card) / 0.66));
+  border: 1px solid hsl(var(--border) / 0.95);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.light .glass { background: linear-gradient(180deg, hsl(var(--card)), hsl(var(--card) / 0.92)); box-shadow: 0 1px 2px hsl(var(--shadow-color) / 0.08); }
+
+.card-hover { transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+.card-hover:hover { border-color: hsl(var(--primary) / 0.5); box-shadow: 0 8px 30px hsl(var(--primary) / 0.08); }
+
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.5); background-clip: content-box; }
+
+:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+
+@keyframes dash-flow { to { stroke-dashoffset: -1000; } }
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+
+.skeleton { position: relative; overflow: hidden; background: hsl(var(--muted)); }
+.skeleton::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, hsl(var(--foreground) / 0.06), transparent);
+  animation: shimmer 1.4s infinite;
+}
+
+/* React Flow surfaces follow the tokens */
+.erd-canvas .react-flow { --xy-background-color: hsl(var(--background)); }
+.erd-canvas .react-flow__controls button { background: hsl(var(--card)); border-color: hsl(var(--border)); color: hsl(var(--foreground)); fill: hsl(var(--foreground)); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

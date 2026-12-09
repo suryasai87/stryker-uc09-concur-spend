@@ -1,0 +1,41 @@
+resources:
+  apps:
+    concur_spend:
+      name: ${var.app_name}
+      description: "Stryker UC09: Workday + Concur (SAE, DDS, ADE) + AppZen spend report, PII masked in UC, row-level security by Workday org"
+      source_code_path: ../app
+      user_api_scopes:
+        - sql
+      config:
+        command: ["python", "app.py"]
+        env:
+          - name: DATABRICKS_WAREHOUSE_ID
+            value_from: sql-warehouse
+          - name: UC_CATALOG
+            value: ${var.catalog}
+          - name: UC_SCHEMA
+            value: ${var.schema}
+          - name: LAKEBASE_PROJECT
+            value: ${var.lakebase_project}
+          - name: LAKEBASE_BRANCH
+            value: ${var.lakebase_branch}
+          - name: LAKEBASE_ENDPOINT
+            value: ${var.lakebase_endpoint}
+          - name: LAKEBASE_DATABASE
+            value: databricks_postgres
+          - name: PG_SCHEMA
+            value: ${var.pg_schema}
+          - name: BOOTSTRAP_ADMINS
+            value: ${var.bootstrap_admins}
+          - name: APP_NAME
+            value: ${var.app_name}
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+        - name: postgres
+          postgres:
+            branch: ${var.lakebase_branch}
+            database: ${var.lakebase_database}
+            permission: CAN_CONNECT_AND_CREATE

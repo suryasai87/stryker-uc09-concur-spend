@@ -1,0 +1,5 @@
+databricks-sdk>=0.81.0
+databricks-sql-connector>=3.5.0,<5
+psycopg[binary]>=3.2,<4
+psycopg-pool>=3.2,<4
+pydantic>=2.7,<3
