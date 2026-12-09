@@ -1,0 +1,113 @@
+{
+ "meta": {
+  "source": "uc",
+  "mode": "obo",
+  "viewer_email": "deployer@example.com",
+  "scope_worker_id": "W1001",
+  "scope_label": "Your org (14 people)",
+  "pii": "masked",
+  "as_of": "2026-12-09T09:00:00Z"
+ },
+ "findings": [
+  {
+   "entry_id": "E-5001",
+   "report_id": "R-301",
+   "employee_id": "W1031",
+   "employee_name": "S*** T***",
+   "manager_worker_id": "W1020",
+   "expense_type": "Hotel",
+   "vendor_name": "Grand Harbor Hotel",
+   "transaction_date": "2026-11-12",
+   "amount_usd": 1250.0,
+   "risk_score": 91,
+   "risk_level": "HIGH",
+   "flags": [
+    "PERSONAL_ITEMS",
+    "OVER_LIMIT"
+   ],
+   "flag_details": "Minibar and in-room movie on the folio",
+   "recommended_action": "RECOVER",
+   "potential_recovery_usd": 400.0,
+   "audited_at": "2026-11-14T08:00:00Z",
+   "status": "OPEN",
+   "reviewer": null,
+   "reason": null,
+   "recovery_amount_usd": null,
+   "version": 3,
+   "age_days": 9,
+   "sla_days": 5,
+   "sla_breached": true
+  },
+  {
+   "entry_id": "E-5002",
+   "report_id": "R-302",
+   "employee_id": "W1031",
+   "employee_name": "S*** T***",
+   "manager_worker_id": "W1020",
+   "expense_type": "Hotel",
+   "vendor_name": "Grand Harbor Hotel",
+   "transaction_date": "2026-11-12",
+   "amount_usd": 310.0,
+   "risk_score": 64,
+   "risk_level": "MEDIUM",
+   "flags": [
+    "WEEKEND"
+   ],
+   "flag_details": "Minibar and in-room movie on the folio",
+   "recommended_action": "REVIEW",
+   "potential_recovery_usd": 0.0,
+   "audited_at": "2026-11-14T08:00:00Z",
+   "status": "OPEN",
+   "reviewer": null,
+   "reason": null,
+   "recovery_amount_usd": null,
+   "version": 1,
+   "age_days": 4,
+   "sla_days": 10,
+   "sla_breached": false
+  },
+  {
+   "entry_id": "E-5003",
+   "report_id": "R-303",
+   "employee_id": "W1031",
+   "employee_name": "S*** T***",
+   "manager_worker_id": "W1020",
+   "expense_type": "Hotel",
+   "vendor_name": "Grand Harbor Hotel",
+   "transaction_date": "2026-11-12",
+   "amount_usd": 88.0,
+   "risk_score": 22,
+   "risk_level": "LOW",
+   "flags": [],
+   "flag_details": "Minibar and in-room movie on the folio",
+   "recommended_action": "APPROVE",
+   "potential_recovery_usd": 0.0,
+   "audited_at": "2026-11-14T08:00:00Z",
+   "status": "APPROVED",
+   "reviewer": "reviewer@example.com",
+   "reason": "Receipt verified",
+   "recovery_amount_usd": null,
+   "version": 2,
+   "age_days": 2,
+   "sla_days": 20,
+   "sla_breached": false
+  }
+ ],
+ "sla_rules": [
+  {
+   "risk_level": "HIGH",
+   "sla_days": 5,
+   "action": "escalate to the manager"
+  },
+  {
+   "risk_level": "MEDIUM",
+   "sla_days": 10,
+   "action": "remind the reviewer"
+  },
+  {
+   "risk_level": "LOW",
+   "sla_days": 20,
+   "action": "remind the reviewer"
+  }
+ ]
+}

@@ -23,16 +23,20 @@ describe("deterministic layout", () => {
     const at = (id: string) => arch.arch.find((b) => b.node.id === id)!;
     expect([at("bronze").x, at("bronze").y]).toEqual([x0, y0]);
     expect([at("gold").x, at("gold").y]).toEqual([x0 + 2 * (A.nodeW + A.gapX), y0]);
-    expect([at("lakebase").x, at("lakebase").y]).toEqual([x0 + 3 * (A.nodeW + A.gapX), y0 + 2 * (A.nodeH + A.gapY)]);
-    expect(at("snowflake").x).toBe(0);
+    expect([at("lakebase").x, at("lakebase").y]).toEqual([x0 + 2 * (A.nodeW + A.gapX), y0 + (A.nodeH + A.gapY)]);
+    expect([at("app").x, at("app").y]).toEqual([x0 + 3 * (A.nodeW + A.gapX), y0 + (A.nodeH + A.gapY)]);
+    expect(at("workday").x).toBe(0);
   });
 
   it("shares one lanes × domain-columns grid: first-fit columns whose lane spans never collide", () => {
     const g = gridOf(model);
-    expect(g.lanes.map((l) => l.id)).toEqual(["bronze", "silver", "gold", "ml", "lakebase"]);
-    expect(g.spans.get("payer")).toEqual([0, 1]);
-    expect(g.spans.get("mapa")).toEqual([2, 2]);
-    expect(g.spans.get("ops")).toEqual([4, 4]);
+    expect(g.lanes.map((l) => l.id)).toEqual(["bronze", "silver", "gold", "security", "lakebase"]);
+    expect(g.spans.get("workforce")).toEqual([0, 2]);
+    expect(g.spans.get("audit")).toEqual([0, 4]);
+    expect(g.spans.get("reference")).toEqual([1, 1]);
+    expect(g.spans.get("access")).toEqual([3, 4]);
+    expect(g.spans.get("notify")).toEqual([4, 4]);
+    expect(g.colOf.get("access")).toBe(0); // shares the Workday column: their lane spans do not overlap
     for (const [a, b] of pairs([...g.colOf.keys()])) {
       if (g.colOf.get(a) !== g.colOf.get(b)) continue;
       const [a0, a1] = g.spans.get(a)!, [b0, b1] = g.spans.get(b)!;
@@ -62,7 +66,7 @@ describe("Domains / Entities / Columns", () => {
     const D = layoutEr(model, "domain");
     for (const level of ["entity", "column"] as const) {
       const L = layoutEr(model, level);
-      expect(L.tables).toHaveLength(63);
+      expect(L.tables).toHaveLength(36);
       for (const t of L.tables) {
         const lane = L.lanes.find((l) => l.lane.id === t.table.lane)!;
         expect(inside(t, lane), `${level} ${t.table.id}`).toBe(true);
@@ -70,30 +74,31 @@ describe("Domains / Entities / Columns", () => {
       }
       for (const [a, b] of pairs(L.tables)) expect(overlap(a, b), `${level} ${a.table.id} vs ${b.table.id}`).toBe(false);
       const fk = L.edges.filter((e) => e.kind === "fk");
-      expect(fk).toHaveLength(62);
+      expect(fk).toHaveLength(39);
       expect(fk.every((e) => e.markers.length === 2 && e.d.startsWith("M"))).toBe(true);
       expect(L.edges.filter((e) => e.kind === "external").every((e) => e.dashed)).toBe(true);
     }
     // column detail: heights follow the column count
     const C = layoutEr(model, "column");
-    const scn = C.tables.find((t) => t.table.id === "gold_decision.dim_scenario")!;
-    expect(scn.h).toBe(42 + scn.table.columns.length * 19 + 8);
+    const w = C.tables.find((t) => t.table.id === "silver.silver_worker")!;
+    expect(w.h).toBe(42 + w.table.columns.length * 19 + 8);
   });
 
   it("architecture: systems of record outside the boundary, components inside on their grid, arrowed flows", () => {
     const L = layoutEr(model, "architecture");
     const out = L.arch.filter((b) => b.node.zone === "outside");
     const inn = L.arch.filter((b) => b.node.zone === "inside");
-    expect(out.map((b) => b.node.id)).toEqual(["snowflake", "iqvia", "model_n", "anaplan", "dataiku"]);
+    expect(out.map((b) => b.node.id)).toEqual(["workday", "concur_sae", "concur_dds", "concur_ade", "appzen"]);
     for (const b of out) expect(b.x + b.w).toBeLessThan(L.boundary.x);
     for (const b of inn) expect(inside(b, L.boundary), b.node.id).toBe(true);
     for (const [a, b] of pairs(L.arch)) expect(overlap(a, b), `${a.node.id} vs ${b.node.id}`).toBe(false);
     const byId = new Map(L.arch.map((b) => [b.node.id, b]));
     expect(byId.get("silver")!.x).toBeGreaterThan(byId.get("bronze")!.x);
     expect(byId.get("gold")!.x).toBeGreaterThan(byId.get("silver")!.x);
+    expect(byId.get("governance")!.x).toBeGreaterThan(byId.get("gold")!.x);
     expect(L.edges).toHaveLength(model.architecture.edges.length);
     expect(L.edges.every((e) => e.markers.length === 1 && e.markers[0].fill && e.showLabel)).toBe(true);
-    expect(L.edges.find((e) => e.id === "arch-lakebase-gold")!.d).toMatch(/^M[\d.]+,[\d.]+ C/);
+    expect(L.edges.find((e) => e.from === "a:app" && e.to === "a:lakebase")!.d).toMatch(/^M[\d.]+,[\d.]+ C/);
   });
 });
 
@@ -101,19 +106,19 @@ describe("focus", () => {
   it("zoom targets: a lane's domains, a domain's entities, a table with room around it", () => {
     const D = layoutEr(model, "domain");
     const lane = focusOf(D, { lane: "gold" });
-    expect(lane.keys!.has("l:gold") && lane.keys!.has("d:mapa") && !lane.keys!.has("d:payer")).toBe(true);
+    expect(lane.keys!.has("l:gold") && lane.keys!.has("d:audit") && !lane.keys!.has("d:reference")).toBe(true);
     expect(lane.rect).not.toBeNull();
-    expect(focusOf(D, { domain: "deals" }).rect).toBeNull(); // zooming out keeps the whole level, highlighted
+    expect(focusOf(D, { domain: "audit" }).rect).toBeNull(); // zooming out keeps the whole level, highlighted
     const E = layoutEr(model, "entity");
-    const dom = focusOf(E, { domain: "deals" });
-    const deals = E.tables.filter((t) => t.table.domain === "deals");
-    expect(deals).toHaveLength(5);
-    for (const t of deals) { expect(dom.keys!.has(t.key)).toBe(true); expect(inside(t, dom.rect!)).toBe(true); }
+    const dom = focusOf(E, { domain: "audit" });
+    const audit = E.tables.filter((t) => t.table.domain === "audit");
+    expect(audit).toHaveLength(5);
+    for (const t of audit) { expect(dom.keys!.has(t.key)).toBe(true); expect(inside(t, dom.rect!)).toBe(true); }
     const C = layoutEr(model, "column");
-    const t = focusOf(C, { domain: "deals", table: "gold_decision.dim_deal_slice" });
-    const box = C.tables.find((x) => x.table.id === "gold_decision.dim_deal_slice")!;
+    const t = focusOf(C, { domain: "expenses", table: "silver.silver_allocation" });
+    const box = C.tables.find((x) => x.table.id === "silver.silver_allocation")!;
     expect(inside(box, t.rect!)).toBe(true);
-    expect(t.keys!.has("t:gold_decision.dim_scenario")).toBe(true); // its neighbours stay bright
+    expect(t.keys!.has("t:silver.silver_expense_entry")).toBe(true); // its neighbours stay bright
     expect(focusOf(C, {})).toEqual({ keys: null, rect: null });
   });
 });

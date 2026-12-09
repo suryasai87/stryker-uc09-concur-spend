@@ -1,0 +1,48 @@
+{
+ "meta": {
+  "source": "uc",
+  "mode": "view_as",
+  "viewer_email": "deployer@example.com",
+  "scope_worker_id": "W1010",
+  "scope_label": "M*** R***'s org (7 people)",
+  "pii": "masked",
+  "as_of": "2026-12-09T09:00:00Z",
+  "note": "Viewing as W1010 with the shared org-hierarchy rule"
+ },
+ "email": "deployer@example.com",
+ "app_roles": [
+  "admin",
+  "appzen_reviewer"
+ ],
+ "is_admin": true,
+ "data_entitlements": [],
+ "obo_available": true,
+ "worker": {
+  "worker_id": "W1001",
+  "name": "D*** P***",
+  "job_title": "Divisional President",
+  "management_level": 2,
+  "level_label": "L2 \u00b7 President",
+  "country": "US",
+  "org_name": "MedSurg Division",
+  "cost_center_id": "CC-100",
+  "manager_worker_id": null,
+  "worker_status": "Active",
+  "reportee_count": 13,
+  "is_deployer": true
+ },
+ "view_as": {
+  "worker_id": "W1010",
+  "name": "M*** R***",
+  "job_title": "VP Sales East",
+  "management_level": 3,
+  "level_label": "L3 \u00b7 Vice President",
+  "country": "US",
+  "org_name": "Sales East",
+  "cost_center_id": "CC-210",
+  "manager_worker_id": "W1001",
+  "worker_status": "Active",
+  "reportee_count": 6
+ },
+ "can_view_as": true
+}

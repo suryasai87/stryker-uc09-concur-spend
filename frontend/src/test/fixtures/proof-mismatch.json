@@ -1,0 +1,62 @@
+{
+ "meta": {
+  "source": "uc",
+  "mode": "obo",
+  "viewer_email": "deployer@example.com",
+  "scope_worker_id": "W1001",
+  "scope_label": "Your org (14 people)",
+  "pii": "masked",
+  "as_of": "2026-12-09T09:00:00Z"
+ },
+ "as_you": {
+  "sql": "SELECT employee_id, employee_name, amount_usd FROM gold.gold_spend_fact LIMIT 5",
+  "mode": "obo",
+  "rows_visible": 2680,
+  "spend_usd": 1234567.89,
+  "sample": [
+   {
+    "employee_id": "W1031",
+    "employee_name": "S*** T***",
+    "amount_usd": 120.5
+   }
+  ],
+  "app_rule_rows": 2680,
+  "match": true
+ },
+ "mask_function": {
+  "sql": "SELECT mask_name('Jane Doe')",
+  "input_hint": "'Jane Doe'",
+  "output": "J*** D***"
+ },
+ "parity": [
+  {
+   "persona": "D*** P***",
+   "worker_id": "W1001",
+   "uc_rows": 2680,
+   "app_rows": 2680,
+   "uc_spend_usd": 26800.0,
+   "app_spend_usd": 26800.0,
+   "match": true
+  },
+  {
+   "persona": "M*** R***",
+   "worker_id": "W1010",
+   "uc_rows": 1400,
+   "app_rows": 1400,
+   "uc_spend_usd": 14000.0,
+   "app_spend_usd": 14000.0,
+   "match": true
+  },
+  {
+   "persona": "K*** L***",
+   "worker_id": "W1020",
+   "uc_rows": 640,
+   "app_rows": 600,
+   "uc_spend_usd": 6400.0,
+   "app_spend_usd": 6400.0,
+   "match": false
+  }
+ ],
+ "all_match": false,
+ "run_id": 17
+}

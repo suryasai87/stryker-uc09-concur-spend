@@ -28,6 +28,7 @@ APP_NAME = os.getenv("APP_NAME", "stryker-uc09-concur-spend")
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-bronze", action="store_true")
+    ap.add_argument("--grants-only", action="store_true", help="only (re)apply the app SP grants")
     a = ap.parse_args()
     w = client()
     me = w.current_user.me().user_name
@@ -38,6 +39,14 @@ def main() -> int:
         sp = None
     bundle = synth.generate(me)
     fq = f"{CATALOG}.{SCHEMA}"
+    if a.grants_only:
+        if not sp:
+            print("app not found: nothing to grant")
+            return 1
+        for st in medallion.grant_sql(CATALOG, fq, sp):
+            run(w, st)
+        print(f"granted {len(medallion.grant_sql(CATALOG, fq, sp))} privileges to the app SP")
+        return 0
     t0 = time.time()
 
     def sql(stmt: str):

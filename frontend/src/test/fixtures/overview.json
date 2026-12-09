@@ -1,0 +1,224 @@
+{
+ "meta": {
+  "source": "synthetic",
+  "mode": "synthetic",
+  "viewer_email": "deployer@example.com",
+  "scope_worker_id": "W1001",
+  "scope_label": "Your org (14 people)",
+  "pii": "masked",
+  "as_of": "2026-12-09T09:00:00Z",
+  "note": "Unity Catalog was unreachable; showing labeled synthetic data"
+ },
+ "kpis": {
+  "total_spend_usd": 1234567.89,
+  "reports": 420,
+  "entries": 2680,
+  "employees_with_spend": 13,
+  "avg_per_report_usd": 2939.45,
+  "hcp_spend_usd": 84210.5,
+  "hcp_interactions": 96,
+  "hcp_over_cap": 7,
+  "high_risk_spend_usd": 151234,
+  "high_risk_pct": 12.25,
+  "open_findings": 41,
+  "potential_recovery_usd": 18450,
+  "unexpensed_card_usd": 23880,
+  "unexpensed_card_count": 37,
+  "oldest_unexpensed_days": 63,
+  "overdue_approvals": 5
+ },
+ "trend": [
+  {
+   "month": "2026-06",
+   "spend_usd": 204000,
+   "entries": 360,
+   "high_risk_usd": 20400
+  },
+  {
+   "month": "2026-07",
+   "spend_usd": 213000,
+   "entries": 370,
+   "high_risk_usd": 21300
+  },
+  {
+   "month": "2026-08",
+   "spend_usd": 222000,
+   "entries": 380,
+   "high_risk_usd": 22200
+  },
+  {
+   "month": "2026-09",
+   "spend_usd": 231000,
+   "entries": 390,
+   "high_risk_usd": 23100
+  },
+  {
+   "month": "2026-10",
+   "spend_usd": 240000,
+   "entries": 400,
+   "high_risk_usd": 24000
+  },
+  {
+   "month": "2026-11",
+   "spend_usd": 249000,
+   "entries": 410,
+   "high_risk_usd": 24900
+  }
+ ],
+ "by_expense_type": [
+  {
+   "expense_type": "Airfare",
+   "spend_usd": 412000,
+   "entries": 410
+  },
+  {
+   "expense_type": "Hotel",
+   "spend_usd": 301000,
+   "entries": 520
+  },
+  {
+   "expense_type": "Meals - HCP",
+   "spend_usd": 84210,
+   "entries": 96
+  },
+  {
+   "expense_type": "Car Rental",
+   "spend_usd": 91000,
+   "entries": 230
+  },
+  {
+   "expense_type": "Meals - Team",
+   "spend_usd": 66000,
+   "entries": 400
+  }
+ ],
+ "by_country": [
+  {
+   "country": "US",
+   "spend_usd": 800000,
+   "entries": 1700
+  },
+  {
+   "country": "CA",
+   "spend_usd": 160000,
+   "entries": 380
+  },
+  {
+   "country": "DE",
+   "spend_usd": 150000,
+   "entries": 340
+  },
+  {
+   "country": "JP",
+   "spend_usd": 124567,
+   "entries": 260
+  }
+ ],
+ "by_cost_center": [
+  {
+   "cost_center_id": "CC-210",
+   "cost_center_name": "Sales East",
+   "spend_usd": 520000
+  },
+  {
+   "cost_center_id": "CC-211",
+   "cost_center_name": "Sales East \u00b7 NE",
+   "spend_usd": 310000
+  },
+  {
+   "cost_center_id": "CC-300",
+   "cost_center_name": "Marketing",
+   "spend_usd": 240000
+  },
+  {
+   "cost_center_id": "CC-100",
+   "cost_center_name": "Division Office",
+   "spend_usd": 164567
+  }
+ ],
+ "top_spenders": [
+  {
+   "worker_id": "W1031",
+   "name": "S*** T***",
+   "job_title": "Sales Representative",
+   "country": "US",
+   "spend_usd": 98234.12,
+   "entries": 210,
+   "high_risk_entries": 9
+  },
+  {
+   "worker_id": "W1020",
+   "name": "K*** L***",
+   "job_title": "Regional Sales Manager",
+   "country": "US",
+   "spend_usd": 76540,
+   "entries": 160,
+   "high_risk_entries": 2
+  },
+  {
+   "worker_id": "W1010",
+   "name": "M*** R***",
+   "job_title": "VP Sales East",
+   "country": "US",
+   "spend_usd": 61000,
+   "entries": 98,
+   "high_risk_entries": 0
+  }
+ ],
+ "risk_heatmap": {
+  "rows": [
+   "Airfare",
+   "Hotel",
+   "Meals - HCP"
+  ],
+  "cols": [
+   "DUPLICATE",
+   "OVER_LIMIT",
+   "WEEKEND",
+   "HCP_CAP"
+  ],
+  "cells": [
+   {
+    "row": "Airfare",
+    "col": "DUPLICATE",
+    "count": 4,
+    "spend_usd": 5200
+   },
+   {
+    "row": "Hotel",
+    "col": "OVER_LIMIT",
+    "count": 11,
+    "spend_usd": 9100
+   },
+   {
+    "row": "Hotel",
+    "col": "WEEKEND",
+    "count": 3,
+    "spend_usd": 1800
+   },
+   {
+    "row": "Meals - HCP",
+    "col": "HCP_CAP",
+    "count": 7,
+    "spend_usd": 4300
+   }
+  ]
+ },
+ "insights": [
+  {
+   "id": "hcp-cap",
+   "severity": "high",
+   "title": "7 HCP meals over the country cap",
+   "detail": "Meals with healthcare professionals above the per-HCP cap need a compliance review.",
+   "metric": "$4.3K",
+   "link": "/audit?risk=HIGH"
+  },
+  {
+   "id": "card-aging",
+   "severity": "medium",
+   "title": "Unexpensed card spend is aging",
+   "detail": "37 card transactions have not been expensed; the oldest is 63 days.",
+   "metric": "$23.9K"
+  }
+ ]
+}

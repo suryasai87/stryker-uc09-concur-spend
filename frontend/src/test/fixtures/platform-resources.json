@@ -1,0 +1,39 @@
+{
+ "groups": [
+  {
+   "title": "Unity Catalog",
+   "items": [
+    {
+     "label": "Schema",
+     "value": "serverless_stable_bico5u_catalog.stryker_uc09_concur_spend",
+     "url": "https://example.cloud.databricks.com/explore/data/serverless_stable_bico5u_catalog/stryker_uc09_concur_spend"
+    }
+   ]
+  },
+  {
+   "title": "Lakebase",
+   "items": [
+    {
+     "label": "Project",
+     "value": "stryker-demo",
+     "url": "https://example.cloud.databricks.com/lakebase/projects/stryker-demo"
+    },
+    {
+     "label": "Schema",
+     "value": "stryker_uc09_concur_spend",
+     "url": null
+    }
+   ]
+  },
+  {
+   "title": "Compute",
+   "items": [
+    {
+     "label": "App",
+     "value": "stryker-uc09-concur-spend",
+     "url": "https://example.cloud.databricks.com/apps/stryker-uc09-concur-spend"
+    }
+   ]
+  }
+ ]
+}

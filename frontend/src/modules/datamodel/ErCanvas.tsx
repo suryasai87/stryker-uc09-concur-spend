@@ -5,7 +5,7 @@
 import { Background, Controls, ReactFlow, ReactFlowProvider, useReactFlow, useStore, type Node, type NodeProps } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useReducedMotion } from "framer-motion";
-import { ArrowRight, KeyRound, Link2, ZoomIn } from "lucide-react";
+import { ArrowRight, Filter, KeyRound, Link2, Lock, ZoomIn } from "lucide-react";
 import { createContext, memo, useCallback, useContext, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { PRODUCTS } from "./config";
 import {
@@ -273,7 +273,11 @@ const EntityNode = memo(function EntityNode({ data }: NodeProps<Node<{ box: Tabl
           <span className="truncate text-[13px] font-semibold leading-tight">{t.label}</span>
           <span className="ml-auto shrink-0"><LogoChip name={logo} size={11} label={PRODUCTS[logo].label} /></span>
         </div>
-        <div className="truncate font-mono text-[10.5px] text-muted-foreground">{t.name}</div>
+        <div className="flex items-center gap-1.5">
+          <span className="min-w-0 truncate font-mono text-[10.5px] text-muted-foreground">{t.name}</span>
+          {t.rowFilter && <span className="ml-auto inline-flex shrink-0 items-center gap-0.5 rounded bg-violet/15 px-1 text-[9.5px] font-semibold text-violet" title={`Row filter: ${t.rowFilter}`} data-testid="erd-row-filter"><Filter size={9} aria-hidden />RLS</span>}
+          {t.columns.some((c) => c.masked) && <span className={cx("inline-flex shrink-0 items-center gap-0.5 rounded bg-warning/15 px-1 text-[9.5px] font-semibold text-warning", !t.rowFilter && "ml-auto")} title={`${t.columns.filter((c) => c.masked).length} masked columns`}><Lock size={9} aria-hidden />{t.columns.filter((c) => c.masked).length}</span>}
+        </div>
         <div className="mt-0.5 truncate text-[10.5px] leading-snug text-muted-foreground">{t.comment}</div>
       </div>
     </div>
@@ -310,12 +314,13 @@ const TableNode = memo(function TableNode({ data }: NodeProps<Node<{ box: TableB
           const isFk = fk.has(`${t.id}.${c.name}`);
           return (
             <li key={c.name} className="flex items-center gap-1.5 border-b border-border/60 px-2.5 text-[11.5px]" style={{ height: D.rowH }}
-              title={[c.comment, isFk ? `FK → ${fk.get(`${t.id}.${c.name}`)!.join(", ")}` : ""].filter(Boolean).join(" · ") || undefined}>
+              title={[c.comment, isFk ? `FK → ${fk.get(`${t.id}.${c.name}`)!.join(", ")}` : "", c.masked ? `masked by ${c.maskFunction ?? "a UC column mask"}` : ""].filter(Boolean).join(" · ") || undefined}>
               <span className="grid w-3 shrink-0 place-items-center">
                 {c.pk ? <KeyRound size={10} className="text-warning" aria-label="primary key" />
                   : isFk ? <Link2 size={10} style={{ color: p.accent }} aria-label="foreign key" /> : null}
               </span>
               <span className={cx("min-w-0 truncate font-mono", c.pk ? "font-semibold text-foreground" : "text-foreground/90")}>{c.name}</span>
+              {c.masked && <Lock size={10} className="shrink-0 text-warning" aria-label={`masked by ${c.maskFunction ?? "a column mask"}`} data-testid="erd-masked-col" />}
               <span className="ml-auto shrink-0 font-mono text-[10px] text-muted-foreground">{shortType(c.type)}</span>
             </li>
           );

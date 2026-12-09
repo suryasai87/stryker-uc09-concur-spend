@@ -1,6 +1,6 @@
 // Deterministic layouts for the four zoom levels. One pure function per level computes every rectangle, anchor,
 // edge path, end marker and label position, so the interactive canvas (xyflow) and the SVG/PNG export draw exactly
-// the same picture (curve / marker / anchor-spreading geometry ported from the IQVIA ERD).
+// the same picture (curve / marker / anchor-spreading geometry ported from the er-data-model skill).
 //
 // Domains, Entities and Columns share ONE grid: swimlanes are rows (the medallion layers, then Lakebase) and every
 // business domain owns a grid column across the lanes it spans (columns are shared first-fit when spans do not

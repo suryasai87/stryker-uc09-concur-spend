@@ -1,0 +1,23 @@
+{
+ "meta": {
+  "source": "uc",
+  "mode": "obo",
+  "viewer_email": "deployer@example.com",
+  "scope_worker_id": "W1001",
+  "scope_label": "Your org (14 people)",
+  "pii": "masked",
+  "as_of": "2026-12-09T09:00:00Z"
+ },
+ "obo_available": true,
+ "entitlements": [
+  {
+   "principal": "auditor@example.com",
+   "entitlement": "FINANCE_AUDIT",
+   "reason": "Quarterly T&E audit",
+   "granted_by": "deployer@example.com",
+   "granted_at": "2026-12-01T10:00:00Z",
+   "expires_at": null
+  }
+ ],
+ "audit": []
+}

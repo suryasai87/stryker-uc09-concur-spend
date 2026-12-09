@@ -15,11 +15,11 @@ export default defineConfig({
     chunkSizeWarningLimit: 1600,
     rollupOptions: {
       output: {
+        // Only the always-needed vendors get their own long-cached chunks. Recharts (Overview) and React Flow (Data
+        // Model) stay with the lazy pages that import them, so they are never preloaded on first paint.
         manualChunks(id: string) {
-          if (id.includes("node_modules/recharts") || id.includes("node_modules/d3-") || id.includes("node_modules/victory-vendor")) return "charts";
-          if (id.includes("node_modules/@xyflow")) return "xyflow";
-          if (id.includes("node_modules/framer-motion") || id.includes("node_modules/motion-")) return "motion";
-          if (id.includes("node_modules/react") || id.includes("node_modules/scheduler") || id.includes("node_modules/react-router")) return "react";
+          if (/node_modules\/(framer-motion|motion-dom|motion-utils)\//.test(id)) return "motion";
+          if (/node_modules\/(react|react-dom|scheduler|react-router|react-router-dom)\//.test(id)) return "react";
           return undefined;
         },
       },

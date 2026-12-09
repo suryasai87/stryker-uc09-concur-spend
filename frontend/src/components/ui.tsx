@@ -106,14 +106,15 @@ export function Tooltip({ content, children, className, side = "bottom", testId 
   content: ReactNode; children: ReactNode; className?: string; side?: "bottom" | "top"; testId?: string;
 }) {
   const id = useId();
+  const has = content !== null && content !== undefined && content !== false && content !== "";
   return (
-    <span className={cx("group/tt relative inline-flex", className)} aria-describedby={id}>
+    <span className={cx("group/tt relative inline-flex", className)} aria-describedby={has ? id : undefined}>
       {children}
-      <span role="tooltip" id={id} data-testid={testId}
+      {has && <span role="tooltip" id={id} data-testid={testId}
         className={cx("pointer-events-none invisible absolute left-1/2 z-[1200] w-max max-w-[320px] -translate-x-1/2 rounded-md border border-border bg-popover px-2.5 py-1.5 text-left text-ui-xs font-normal leading-snug text-popover-foreground opacity-0 shadow-xl transition-opacity duration-150 group-focus-within/tt:visible group-focus-within/tt:opacity-100 group-hover/tt:visible group-hover/tt:opacity-100",
           side === "bottom" ? "top-full mt-1.5" : "bottom-full mb-1.5")}>
         {content}
-      </span>
+      </span>}
     </span>
   );
 }
@@ -194,22 +195,28 @@ export function InlineAlert({ tone = "warning", children, icon, testId }: { tone
 function useModal(open: boolean, onClose: () => void) {
   const panel = useRef<HTMLDivElement>(null);
   const opener = useRef<Element | null>(null);
+  // callers pass inline closures: keep the latest in a ref so a parent re-render never re-runs the open/close effect
+  // (its cleanup returns focus to the opener, which would steal focus while the user is typing)
+  const close = useRef(onClose);
+  close.current = onClose;
   useEffect(() => {
     if (!open) return undefined;
     opener.current = document.activeElement;
     const t = setTimeout(() => {
-      const first = panel.current?.querySelector<HTMLElement>("[data-autofocus], input, textarea, select, button");
-      (first ?? panel.current)?.focus();
+      const p = panel.current;
+      if (!p || p.contains(document.activeElement)) return; // the user is already working inside the dialog
+      const first = p.querySelector<HTMLElement>("[data-autofocus]") ?? p.querySelector<HTMLElement>("input, textarea, select");
+      (first ?? p).focus();
     }, 20);
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close.current(); };
     document.addEventListener("keydown", onKey);
     return () => {
       clearTimeout(t);
       document.removeEventListener("keydown", onKey);
       const o = opener.current as HTMLElement | null;
-      if (o && typeof o.focus === "function") o.focus();
+      if (o && typeof o.focus === "function" && o.isConnected) o.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
   return panel;
 }
 

@@ -1,0 +1,26 @@
+{
+ "meta": {
+  "source": "uc",
+  "mode": "obo",
+  "viewer_email": "deployer@example.com",
+  "scope_worker_id": "W1001",
+  "scope_label": "Your org (14 people)",
+  "pii": "masked",
+  "as_of": "2026-12-09T09:00:00Z"
+ },
+ "job": {
+  "job_id": 123,
+  "name": "uc09-medallion",
+  "url": "https://example.cloud.databricks.com/jobs/123"
+ },
+ "runs": [
+  {
+   "run_id": 9001,
+   "state": "TERMINATED",
+   "result": "SUCCESS",
+   "started_at": "2026-12-09T07:00:00Z",
+   "duration_s": 312,
+   "url": "https://example.cloud.databricks.com/jobs/123/runs/9001"
+  }
+ ]
+}

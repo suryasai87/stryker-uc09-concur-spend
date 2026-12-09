@@ -1,0 +1,66 @@
+{
+ "meta": {
+  "source": "uc",
+  "mode": "obo",
+  "viewer_email": "deployer@example.com",
+  "scope_worker_id": "W1001",
+  "scope_label": "Your org (14 people)",
+  "pii": "masked",
+  "as_of": "2026-12-09T09:00:00Z"
+ },
+ "personas": [
+  {
+   "worker_id": "W1001",
+   "name": "D*** P***",
+   "job_title": "Divisional President",
+   "management_level": 2,
+   "level_label": "L2 \u00b7 President",
+   "country": "US",
+   "org_name": "MedSurg Division",
+   "cost_center_id": "CC-100",
+   "manager_worker_id": null,
+   "worker_status": "Active",
+   "reportee_count": 13,
+   "is_deployer": true
+  },
+  {
+   "worker_id": "W1010",
+   "name": "M*** R***",
+   "job_title": "VP Sales East",
+   "management_level": 3,
+   "level_label": "L3 \u00b7 Vice President",
+   "country": "US",
+   "org_name": "Sales East",
+   "cost_center_id": "CC-210",
+   "manager_worker_id": "W1001",
+   "worker_status": "Active",
+   "reportee_count": 6
+  },
+  {
+   "worker_id": "W1020",
+   "name": "K*** L***",
+   "job_title": "Regional Sales Manager",
+   "management_level": 4,
+   "level_label": "L4 \u00b7 Manager",
+   "country": "US",
+   "org_name": "Sales East \u00b7 NE",
+   "cost_center_id": "CC-211",
+   "manager_worker_id": "W1010",
+   "worker_status": "Active",
+   "reportee_count": 3
+  },
+  {
+   "worker_id": "W1031",
+   "name": "S*** T***",
+   "job_title": "Sales Representative",
+   "management_level": 5,
+   "level_label": "L5 \u00b7 Individual contributor",
+   "country": "US",
+   "org_name": "Sales East \u00b7 NE",
+   "cost_center_id": "CC-211",
+   "manager_worker_id": "W1020",
+   "worker_status": "Active",
+   "reportee_count": 0
+  }
+ ]
+}

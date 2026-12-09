@@ -1,4 +1,4 @@
-// Cardinality and FK lookups derived from the keys (ported from the IQVIA ERD). "from" is the referencing end.
+// Cardinality and FK lookups derived from the keys (ported from the er-data-model skill). "from" is the referencing end.
 import type { ErEnd, ErModel } from "./types";
 
 export interface Relation {

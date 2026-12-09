@@ -1,0 +1,33 @@
+{
+ "meta": {
+  "source": "uc",
+  "mode": "obo",
+  "viewer_email": "deployer@example.com",
+  "scope_worker_id": "W1020",
+  "scope_label": "Your org (4 people)",
+  "pii": "masked",
+  "as_of": "2026-12-09T09:00:00Z"
+ },
+ "email": "manager@example.com",
+ "app_roles": [
+  "viewer"
+ ],
+ "is_admin": false,
+ "data_entitlements": [],
+ "obo_available": true,
+ "worker": {
+  "worker_id": "W1020",
+  "name": "K*** L***",
+  "job_title": "Regional Sales Manager",
+  "management_level": 4,
+  "level_label": "L4 \u00b7 Manager",
+  "country": "US",
+  "org_name": "Sales East \u00b7 NE",
+  "cost_center_id": "CC-211",
+  "manager_worker_id": "W1010",
+  "worker_status": "Active",
+  "reportee_count": 3
+ },
+ "view_as": null,
+ "can_view_as": false
+}

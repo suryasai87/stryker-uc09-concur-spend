@@ -1,7 +1,7 @@
 // Click a table (Columns level) → TableDrawer: columns with types, keys, comments and FK targets, the relationships
 // with cardinality, and the outside systems behind it. Click an architecture node → ArchDrawer: role, what the app
 // reads and writes, write-back, items, and the flows in and out.
-import { ArrowRight, KeyRound, Link2, ZoomIn } from "lucide-react";
+import { ArrowRight, KeyRound, Link2, Lock, ZoomIn } from "lucide-react";
 import { useMemo } from "react";
 import { PRODUCTS } from "./config";
 import { LogoChip } from "./paint";
@@ -61,6 +61,8 @@ export function TableDrawer({ tableId, model, onClose, onOpen }: {
           { label: "Columns", value: String(table.columns.length) },
           { label: "Rows now", value: table.rowCount === null ? "—" : fmt(table.rowCount) },
           { label: "Full name", value: table.fullName, mono: true },
+          ...(table.store === "uc" ? [{ label: "Row filter", value: table.rowFilter ?? "none", mono: true }] : []),
+          ...(table.columns.some((c) => c.masked) ? [{ label: "Masked columns", value: String(table.columns.filter((c) => c.masked).length) }] : []),
           ...(table.producer ? [{ label: "Produced by", value: table.producer, mono: true }] : []),
           { label: "Domain", value: domain?.name ?? table.domain },
         ]} />
@@ -81,6 +83,7 @@ export function TableDrawer({ tableId, model, onClose, onOpen }: {
                     <span className="inline-flex items-center gap-1.5 font-mono">
                       {c.pk ? <KeyRound size={11} className="text-warning" aria-label="primary key" /> : target ? <Link2 size={11} className="text-primary" aria-label="foreign key" /> : <span className="w-[11px]" />}
                       <span className={cx(c.pk && "font-semibold")}>{c.name}</span>
+                      {c.masked && <Lock size={11} className="text-warning" aria-label="masked column" data-testid="erd-drawer-masked" />}
                     </span>
                   </td>
                   <td className="px-2.5 py-1 font-mono text-muted-foreground">{c.type}{c.nullable === false ? " · not null" : ""}</td>
@@ -88,6 +91,7 @@ export function TableDrawer({ tableId, model, onClose, onOpen }: {
                     <span className="text-muted-foreground">{c.comment}</span>
                     <span className="ml-1 inline-flex flex-wrap gap-1">
                       {c.pk && <span className="rounded bg-muted px-1.5 text-[10px] font-semibold text-muted-foreground">PK</span>}
+                      {c.masked && <span className="rounded bg-warning/15 px-1.5 font-mono text-[10px] font-semibold text-warning">mask {c.maskFunction?.split(".").pop() ?? ""}</span>}
                       {target?.map((x) => <span key={x} className="rounded bg-muted px-1.5 font-mono text-[10px] font-semibold text-muted-foreground">FK → {x}</span>)}
                     </span>
                   </td>

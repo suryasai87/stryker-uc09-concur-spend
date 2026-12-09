@@ -1,4 +1,4 @@
-// Client-side export of the current level (ported from the IQVIA ERD): a self-contained SVG drawn from the same
+// Client-side export of the current level (ported from the er-data-model skill): a self-contained SVG drawn from the same
 // layout as the canvas (logos embedded as data URIs, fonts from the system stack) and a PNG rasterised from that SVG
 // on a <canvas> at 2×. No DOM capture, so the canvas is never tainted and the output is identical in every browser.
 import { LEGEND_PRODUCTS, PRODUCTS } from "./config";

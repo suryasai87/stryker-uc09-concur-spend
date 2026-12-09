@@ -412,10 +412,15 @@ def build(sql: SqlFn, fq: str, bundle: Bundle | None, app_sp_client_id: str | No
 
 
 def grant_sql(catalog: str, fq: str, principal: str) -> list[str]:
-    """Least privilege for the app SP: read the consumption layers + the security tables the app must read."""
+    """App SP: USE + SELECT only (no MODIFY: UC entitlement changes run on behalf of the admin)."""
     p = f"`{principal}`"
     out = [f"GRANT USE CATALOG ON CATALOG {catalog} TO {p}", f"GRANT USE SCHEMA ON SCHEMA {fq} TO {p}"]
-    for t in cm.ALL_TABLES:
-        if t.layer in ("silver", "gold", "security"):
-            out.append(f"GRANT SELECT ON TABLE {fq}.{t.name} TO {p}")
+    for t in cm.ALL_TABLES:  # masked + (FINANCE_AUDIT) all rows; bronze too so the ER counts / info_schema are complete
+        out.append(f"GRANT SELECT ON TABLE {fq}.{t.name} TO {p}")
+    # EXECUTE: the governance page calls the mask functions on sample values and the parity check calls can_principal_see
+    for fn in FUNCTION_NAMES:
+        out.append(f"GRANT EXECUTE ON FUNCTION {fq}.{fn} TO {p}")
     return out
+
+
+FUNCTION_NAMES = ["principal_has_entitlement", "pii_visible", "in_org_scope", "can_principal_see", cm.RLS_FUNCTION, *cm.MASK_FUNCTIONS]

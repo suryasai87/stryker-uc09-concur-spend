@@ -1,0 +1,147 @@
+{
+ "meta": {
+  "source": "uc",
+  "mode": "obo",
+  "viewer_email": "deployer@example.com",
+  "scope_worker_id": "W1001",
+  "scope_label": "Your org (14 people)",
+  "pii": "masked",
+  "as_of": "2026-12-09T09:00:00Z"
+ },
+ "report": {
+  "report_id": "R-301",
+  "report_name": "Boston KOL dinner + hotel",
+  "employee_id": "W1031",
+  "employee_name": "S*** T***",
+  "submit_date": "2026-12-04",
+  "approval_status": "Pending Approval",
+  "payment_status": "Not Paid",
+  "total_usd": 1638.0,
+  "entries": 2,
+  "currency": "USD",
+  "high_risk_entries": 1,
+  "days_pending": 5,
+  "purpose": "KOL advisory dinner",
+  "policy_name": "US T&E Policy",
+  "approver_name": "K*** L***",
+  "sae_batch_id": "SAE-2026-12-05"
+ },
+ "employee": {
+  "worker_id": "W1031",
+  "name": "S*** T***",
+  "job_title": "Sales Representative",
+  "management_level": 5,
+  "level_label": "L5 \u00b7 Individual contributor",
+  "country": "US",
+  "org_name": "Sales East \u00b7 NE",
+  "cost_center_id": "CC-211",
+  "manager_worker_id": "W1020",
+  "worker_status": "Active",
+  "reportee_count": 0,
+  "work_email": "s***@example.com",
+  "national_id": "***-**-6789",
+  "bank_account": "****4321",
+  "home_address": "*** (masked)"
+ },
+ "entries": [
+  {
+   "entry_id": "E-5001",
+   "expense_type": "Hotel",
+   "transaction_date": "2026-11-12",
+   "vendor_name": "Grand Harbor Hotel",
+   "vendor_city": "Boston",
+   "vendor_country": "US",
+   "transaction_amount": 1250.0,
+   "transaction_currency": "USD",
+   "amount_usd": 1250.0,
+   "payment_type": "Corporate Card",
+   "receipt_status": "Receipt attached",
+   "business_purpose": "Customer visit",
+   "card_last4": "**** **** **** 4242",
+   "appzen": {
+    "risk_score": 91,
+    "risk_level": "HIGH",
+    "flags": [
+     "PERSONAL_ITEMS",
+     "OVER_LIMIT"
+    ],
+    "recommended_action": "RECOVER"
+   },
+   "allocations": [
+    {
+     "allocation_id": "A-1",
+     "cost_center_id": "CC-211",
+     "cost_center_name": "Sales East \u00b7 NE",
+     "pct": 70,
+     "amount_usd": 875.0
+    },
+    {
+     "allocation_id": "A-2",
+     "cost_center_id": "CC-300",
+     "cost_center_name": "Marketing",
+     "pct": 30,
+     "amount_usd": 375.0
+    }
+   ],
+   "attendees": [],
+   "itemizations": [
+    {
+     "itemization_type": "Room",
+     "amount": 1100.0,
+     "is_personal": false
+    },
+    {
+     "itemization_type": "Minibar",
+     "amount": 150.0,
+     "is_personal": true
+    }
+   ]
+  },
+  {
+   "entry_id": "E-5004",
+   "expense_type": "Meals - HCP",
+   "transaction_date": "2026-11-13",
+   "vendor_name": "Harbor Grill",
+   "vendor_city": "Boston",
+   "vendor_country": "US",
+   "transaction_amount": 388.0,
+   "transaction_currency": "USD",
+   "amount_usd": 388.0,
+   "payment_type": "Corporate Card",
+   "receipt_status": "Receipt attached",
+   "business_purpose": "KOL advisory dinner",
+   "card_last4": "**** **** **** 4242",
+   "appzen": null,
+   "allocations": [],
+   "attendees": [
+    {
+     "attendee_name": "A*** B***",
+     "attendee_type": "HCP",
+     "is_hcp": true,
+     "institution": "Mass General",
+     "npi": "******1234",
+     "amount_usd": 194.0
+    },
+    {
+     "attendee_name": "S*** T***",
+     "attendee_type": "Employee",
+     "is_hcp": false,
+     "institution": "Stryker",
+     "npi": null,
+     "amount_usd": 194.0
+    }
+   ],
+   "itemizations": []
+  }
+ ],
+ "masked_fields": [
+  "employee.name",
+  "employee.work_email",
+  "employee.national_id",
+  "employee.bank_account",
+  "employee.home_address",
+  "attendees.attendee_name",
+  "attendees.npi",
+  "entries.card_last4"
+ ]
+}

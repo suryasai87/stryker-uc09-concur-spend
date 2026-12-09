@@ -29,11 +29,17 @@ resources:
             value: ${var.bootstrap_admins}
           - name: APP_NAME
             value: ${var.app_name}
+          - name: MEDALLION_JOB_ID
+            value: ${resources.jobs.medallion.id}
       resources:
         - name: sql-warehouse
           sql_warehouse:
             id: ${var.warehouse_id}
             permission: CAN_USE
+        - name: medallion-job
+          job:
+            id: ${resources.jobs.medallion.id}
+            permission: CAN_MANAGE_RUN
         - name: postgres
           postgres:
             branch: ${var.lakebase_branch}

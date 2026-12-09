@@ -1,6 +1,7 @@
-// MAPA adapter: GET /api/data-model payload → ErModel. Tolerant by design: the full payload carries domains,
-// relationships, primary keys and the architecture; an older or partial payload still produces a model, with the
-// missing parts derived client-side (and flagged in `derived` so the UI can say so). Never throws.
+// UC09 adapter: GET /api/data-model payload → ErModel. Tolerant by design: the full payload carries domains,
+// relationships, primary keys, column masks, row filters and the architecture; an older or partial payload still
+// produces a model, with the missing parts derived client-side (and flagged in `derived` so the UI can say so).
+// Never throws.
 import { MEDALLION_LANES, fallbackLane } from "./config";
 import type {
   ErArchEdge, ErArchNode, ErColumn, ErDomain, ErEnd, ErFact, ErLane, ErModel, ErRelationship, ErTable,
@@ -16,38 +17,51 @@ const num = (v: unknown): number | null => {
   return null;
 };
 
+/** The app's default Lakebase schema (used when the payload does not name one). */
+export const DEFAULT_LAKEBASE_SCHEMA = "stryker_uc09_concur_spend";
+
 /** Plain-language names where the table name alone reads badly (everything else is humanized). */
 export const TABLE_LABELS: Record<string, string> = {
-  raw_claims_trx_monthly: "Claims TRx (monthly)",
-  raw_plan_employer_crosswalk: "Plan ↔ employer crosswalk",
-  raw_control_group_trx: "Control-group TRx index",
-  dim_pbm: "PBM",
-  dim_payer_book_bridge: "Payer-to-contract bridge",
-  fact_contract_outcome_history: "Contract outcome history",
-  fact_position_terms: "Negotiation positions",
-  dim_scenario: "Deal scenario",
-  fact_deal_scenarios: "Scored positions",
-  fact_slice_approvals: "Slice approvals (published)",
-  fact_position_waterfall: "GTN waterfall steps",
-  dim_ip_register: "IP & rights register",
-  dim_kpi_definitions: "KPI definitions",
-  glm_coefficients: "GLM coefficients",
-  shap_global_importance: "Global SHAP importance",
-  shap_scenario_attribution: "SHAP per position",
-  mapa_deal_context: "Deal context (D-27-001)",
-  mapa_books: "Books of business",
-  mapa_forecast_rows: "Governed forecast rows",
-  mapa_kpi_scorecard: "KPI scorecard",
-  mapa_deal_library: "Deal memory library",
-  slice_approval: "Slice approvals (system of record)",
-  approval_event: "Approval events (hash-chained)",
-  mapa_state: "Concept working state",
-  mapa_event: "Concept audit events",
-  app_admin: "App admins",
+  bronze_workday_workers: "Workday workers (raw)",
+  bronze_workday_sup_orgs: "Supervisory orgs (raw)",
+  bronze_workday_cost_centers: "Cost centres (raw)",
+  bronze_concur_sae_reports: "SAE report headers",
+  bronze_concur_sae_entries: "SAE expense entries",
+  bronze_concur_sae_allocations: "SAE allocations",
+  bronze_concur_dds_itemizations: "DDS itemizations",
+  bronze_concur_dds_card_transactions: "DDS corporate card feed",
+  bronze_concur_ade_attendees: "ADE attendees",
+  bronze_appzen_audit_results: "AppZen audit results",
+  silver_worker: "Worker (current)",
+  silver_cost_center: "Cost centre",
+  silver_manager_chain: "Manager chain",
+  silver_expense_report: "Expense report (USD)",
+  silver_expense_entry: "Expense entry (USD)",
+  silver_allocation: "Allocation (USD)",
+  silver_itemization: "Itemization (USD)",
+  silver_card_transaction: "Card transaction",
+  silver_attendee: "Attendee",
+  silver_appzen_finding: "AppZen finding",
+  ref_fx_rates: "FX rates to USD",
+  ref_expense_types: "Expense types",
+  ref_hcp_caps: "HCP spend caps",
+  gold_spend_fact: "Spend fact (allocation grain)",
+  gold_attendee_fact: "Attendee fact (HCP caps)",
+  gold_audit_findings: "Audit findings",
+  gold_org_closure: "Org closure (manager × reportee)",
+  data_entitlements: "Data entitlements (PII_UNMASK, FINANCE_AUDIT)",
+  principal_map: "Principal → worker map",
+  finding_disposition: "Finding dispositions",
+  disposition_history: "Disposition history",
+  app_role: "App roles",
+  role_audit: "Role audit",
+  entitlement_audit: "Entitlement audit",
+  notification_outbox: "Notification outbox",
+  parity_run: "Parity runs (UC vs app rule)",
 };
 
 export function humanize(name: string): string {
-  const s = name.replace(/^(raw|dim|fact|mapa)_/, "").replace(/_/g, " ").trim();
+  const s = name.replace(/^(bronze|silver|gold|ref|raw|dim|fact)_/, "").replace(/_/g, " ").trim();
   return s ? s.charAt(0).toUpperCase() + s.slice(1) : name;
 }
 
@@ -56,7 +70,8 @@ const LANE_ORDER = MEDALLION_LANES.map((l) => l.id);
 export function laneOf(schema: string, layer?: string): string {
   const l = `${layer || ""} ${schema}`.toLowerCase();
   if (/lakebase/.test(l)) return "lakebase";
-  for (const id of ["bronze", "silver", "gold"]) if (l.includes(id)) return id;
+  for (const id of ["bronze", "silver", "gold", "security"]) if (l.includes(id)) return id;
+  if (/(govern|entitle)/.test(l)) return "security";
   if (/(^|\s)ml/.test(l) || l.includes("explainab")) return "ml";
   return (layer || schema.split("_")[0] || "other").toLowerCase();
 }
@@ -129,7 +144,7 @@ function collectTables(p: Obj): { raw: RawTable[]; schemaComment: Map<string, st
   }
   const lb = p.lakebase;
   const lbo = obj(lb);
-  const lbSchema = Array.isArray(lb) ? "gtn_ops" : str(lbo.schema, "gtn_ops");
+  const lbSchema = Array.isArray(lb) ? DEFAULT_LAKEBASE_SCHEMA : str(lbo.schema, DEFAULT_LAKEBASE_SCHEMA);
   for (const t of Array.isArray(lb) ? lb : arr(lbo.tables)) raw.push({ o: obj(t), schema: lbSchema, layer: "lakebase", store: "lakebase" });
   return { raw, schemaComment, schemaFull, lbSchema, lbTier: str(lbo.tier) };
 }
@@ -144,8 +159,10 @@ function toTable(r: RawTable, derivedPk: { v: boolean }): ErTable | null {
   const id = r.store === "uc" && tableField.includes(".") ? tableField : `${r.schema}.${name}`;
   const columns: ErColumn[] = arr(o.columns).map((c) => {
     const co = obj(c);
+    const maskFunction = str(co.mask_function) || null;
     return { name: str(co.name) || str(co.column), type: str(co.type) || str(co.data_type) || "?", comment: str(co.comment),
-      pk: co.primary_key === true, nullable: typeof co.nullable === "boolean" ? co.nullable : null };
+      pk: co.primary_key === true, nullable: typeof co.nullable === "boolean" ? co.nullable : null,
+      masked: co.masked === true || !!maskFunction, maskFunction };
   }).filter((c) => c.name);
   let pk = arr(o.primary_key).map(String).filter((c) => columns.some((x) => x.name === c));
   let pkSource: ErTable["pkSource"] = null;
@@ -157,7 +174,7 @@ function toTable(r: RawTable, derivedPk: { v: boolean }): ErTable | null {
     id, name, label: TABLE_LABELS[name] ?? humanize(name), schema: r.schema, fullName: full || id,
     lane: r.store === "lakebase" ? "lakebase" : laneOf(r.schema, r.layer), domain: str(o.domain), store: r.store,
     comment: str(o.comment), rowCount: num(o.row_count) ?? num(o.rows), primaryKey: pk, pkSource,
-    producer: str(o.producer) || null, columns,
+    producer: str(o.producer) || null, rowFilter: str(o.row_filter) || null, columns,
   };
 }
 
@@ -172,7 +189,7 @@ function deriveRelationships(tables: ErTable[]): ErRelationship[] {
     const list = owners.get(col) ?? [];
     if (list.length <= 1) return list[0];
     const stem = col.replace(/_id$/, "");
-    const named = list.find((o) => o.name.replace(/^(dim|fact|raw|mapa)_/, "") === stem);
+    const named = list.find((o) => o.name.replace(/^(bronze|silver|gold|ref|dim|fact|raw)_/, "") === stem);
     if (named) return named;
     const dims = list.filter((o) => o.name.startsWith("dim_"));
     return dims.length === 1 ? dims[0] : undefined;
@@ -211,7 +228,18 @@ function deriveArchitecture(tables: ErTable[], lanes: ErLane[]): { nodes: ErArch
   return { nodes, edges };
 }
 
-/** Normalise the MAPA /api/data-model payload (envelope `data`, or the envelope itself) into the generic ErModel. */
+/** The contract's node kinds (external | uc | lakebase | app | users | governance) → the explorer's kinds. */
+export function archKind(k: string): ErArchNode["kind"] {
+  switch (k) {
+    case "external": return "external";
+    case "uc": case "layer": return "layer";
+    case "lakebase": case "store": return "store";
+    case "users": case "consumer": return "consumer";
+    default: return "service";
+  }
+}
+
+/** Normalise the UC09 /api/data-model payload (envelope `data`, or the envelope itself) into the generic ErModel. */
 export function toErModel(payload: unknown): ErModel {
   let p = obj(payload);
   if (!("schemas" in p) && !("tables" in p) && "data" in p) p = obj(p.data);
@@ -293,7 +321,7 @@ export function toErModel(payload: unknown): ErModel {
     const o = obj(n);
     const id = str(o.id);
     if (!id) return null;
-    const kind = (["external", "layer", "store", "service", "consumer"].includes(str(o.kind)) ? str(o.kind) : "service") as ErArchNode["kind"];
+    const kind = archKind(str(o.kind));
     const zone = str(o.zone) === "outside" || kind === "external" ? "outside" : "inside";
     const label = str(o.label) || id;
     const facts: ErFact[] = arr(o.facts).map((f) => ({ label: str(obj(f).label), value: str(obj(f).value) })).filter((f) => f.label && f.value);
@@ -319,9 +347,9 @@ export function toErModel(payload: unknown): ErModel {
   return {
     title: str(a.title) || "Data model — architecture to columns",
     boundary: str(a.boundary) || "Databricks",
-    boundaryNote: "Unity Catalog governs every layer · the app writes only its own state",
+    boundaryNote: "Unity Catalog masks PII and filters rows by the Workday org · the app writes only its own state",
     tables, domains, relationships, lanes, architecture: { nodes, edges },
     derived: { domains: derivedDomains, relationships: derivedRels, architecture: derivedArch, primaryKeys: derivedPk.v },
-    footnote: "Synthetic, fictional data (Atlas PBM / Brand A) · logical foreign keys are documented, not enforced",
+    footnote: "Synthetic, fictional data (Stryker UC09 demo) · logical foreign keys are documented, not enforced",
   };
 }

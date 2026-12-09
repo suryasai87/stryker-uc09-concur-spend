@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import fixture from "./__fixtures__/data-model.json";
-import { humanize, inferPrimaryKey, parseEnd, toErModel } from "./adapter";
+import { DEFAULT_LAKEBASE_SCHEMA, archKind, humanize, inferPrimaryKey, parseEnd, toErModel } from "./adapter";
 
-/** The real GET /api/data-model `data` without the additive ER fields (what an older backend returns). */
+const LB = DEFAULT_LAKEBASE_SCHEMA;
+
+/** The UC09 GET /api/data-model payload without the additive ER fields (what an older backend returns). */
 function v1Payload(): unknown {
   const d = JSON.parse(JSON.stringify(fixture)) as Record<string, unknown>;
   delete d.domains;
@@ -10,7 +12,6 @@ function v1Payload(): unknown {
   delete d.architecture;
   const strip = (t: Record<string, unknown>) => { delete t.domain; delete t.primary_key_source; if (!("store" in t)) delete t.primary_key; };
   for (const s of d.schemas as { tables: Record<string, unknown>[] }[]) s.tables.forEach(strip);
-  (d.tables as Record<string, unknown>[]).forEach(strip);
   (d.lakebase as { tables: Record<string, unknown>[] }).tables.forEach(strip);
   return d;
 }
@@ -18,75 +19,99 @@ function v1Payload(): unknown {
 const MINIMAL = {
   catalog: "demo",
   schemas: [
-    { name: "gold_decision", comment: "Decision layer under one scenario_id.", tables: [
-      { name: "fact_deal_scenarios", row_count: 48, columns: [{ name: "scenario_id", type: "STRING", comment: "Scenario" }, { name: "net_revenue", type: "DOUBLE" }] },
-      { name: "dim_scenario", row_count: 12, columns: [{ name: "scenario_id", type: "STRING" }, { name: "payer_id", type: "STRING" }] },
+    { name: "silver", comment: "Conformed to USD with the current manager chain.", tables: [
+      { name: "silver_worker", row_count: 12, columns: [{ name: "worker_id", type: "STRING", comment: "Workday worker" }, { name: "name", type: "STRING", masked: true, mask_function: "c.s.mask_name" }] },
+      { name: "silver_expense_entry", row_count: 48, row_filter: "c.s.org_scope_filter(worker_id)", columns: [{ name: "entry_id", type: "STRING" }, { name: "worker_id", type: "STRING" }, { name: "amount_usd", type: "DECIMAL(18,2)" }] },
     ] },
-    { name: "bronze_notional", comment: "Raw notional feeds.", tables: [
-      { name: "raw_claims_trx_monthly", row_count: 4680, columns: [{ name: "month", type: "DATE" }, { name: "plan_id", type: "STRING" }] },
+    { name: "bronze", comment: "Extracts as landed.", tables: [
+      { name: "bronze_concur_sae_entries", row_count: 4680, columns: [{ name: "transaction_date", type: "DATE" }, { name: "entry_id", type: "STRING" }] },
     ] },
   ],
-  lakebase: { schema: "gtn_ops", tables: [{ name: "slice_approval", row_count: 30, primary_key: ["scenario_id", "slice_id", "gate"],
-    columns: [{ name: "scenario_id", type: "VARCHAR(64)", nullable: false }, { name: "slice_id", type: "VARCHAR(64)", nullable: false }, { name: "gate", type: "VARCHAR(8)", nullable: false }] }] },
+  lakebase: { schema: LB, tables: [{ name: "disposition_history", row_count: 30, primary_key: ["id"],
+    columns: [{ name: "id", type: "BIGINT", nullable: false }, { name: "entry_id", type: "TEXT", nullable: false }, { name: "worker_id", type: "TEXT", nullable: true }] }] },
 };
 
-describe("toErModel — full payload", () => {
+describe("toErModel — full UC09 payload", () => {
   const m = toErModel(fixture);
 
-  it("reads every Unity Catalog and Lakebase table with lanes, keys and plain names", () => {
-    expect(m.tables).toHaveLength(63);
-    expect(m.tables.filter((t) => t.store === "lakebase")).toHaveLength(12);
-    expect(m.lanes.map((l) => l.id)).toEqual(["bronze", "silver", "gold", "ml", "lakebase"]);
-    const scn = m.tables.find((t) => t.id === "gold_decision.dim_scenario")!;
-    expect(scn).toMatchObject({ name: "dim_scenario", label: "Deal scenario", lane: "gold", store: "uc", domain: "deals", primaryKey: ["scenario_id"], pkSource: "inferred" });
-    expect(scn.columns[0]).toMatchObject({ name: "scenario_id", pk: true });
-    expect(m.tables.find((t) => t.id === "gold_decision.fact_deal_scenarios")!.primaryKey).toEqual(["scenario_id", "position"]);
-    const sa = m.tables.find((t) => t.id === "gtn_ops.slice_approval")!;
-    expect(sa).toMatchObject({ lane: "lakebase", store: "lakebase", pkSource: "api", domain: "ops" });
-    expect(sa.columns.find((c) => c.name === "gate")!.nullable).toBe(false);
-    expect(m.lanes.find((l) => l.id === "bronze")!.meaning).toMatch(/^Raw notional feeds as landed/);
+  it("reads every Unity Catalog and Lakebase table with lanes, keys, masks, row filters and plain names", () => {
+    expect(m.tables).toHaveLength(36);
+    expect(m.tables.filter((t) => t.store === "lakebase")).toHaveLength(7);
+    expect(m.lanes.map((l) => l.id)).toEqual(["bronze", "silver", "gold", "security", "lakebase"]);
+    const spend = m.tables.find((t) => t.id === "gold.gold_spend_fact")!;
+    expect(spend).toMatchObject({ name: "gold_spend_fact", label: "Spend fact (allocation grain)", lane: "gold", store: "uc", domain: "expenses", primaryKey: ["allocation_id"], pkSource: "declared" });
+    expect(spend.rowFilter).toContain("org_scope_filter(employee_id)");
+    expect(spend.columns[0]).toMatchObject({ name: "allocation_id", pk: true, masked: false });
+    expect(m.tables.find((t) => t.id === "gold.gold_org_closure")!.primaryKey).toEqual(["ancestor_worker_id", "worker_id"]);
+    const worker = m.tables.find((t) => t.id === "silver.silver_worker")!;
+    expect(worker.columns.find((c) => c.name === "name")).toMatchObject({ masked: true });
+    expect(worker.columns.find((c) => c.name === "name")!.maskFunction).toMatch(/mask_name$/);
+    expect(worker.columns.filter((c) => c.masked).map((c) => c.name)).toEqual(["name", "work_email", "national_id", "bank_account", "home_address"]);
+    expect(m.tables.flatMap((t) => t.columns).filter((c) => c.masked)).toHaveLength(20);
+    expect(m.tables.filter((t) => t.rowFilter)).toHaveLength(20);
+    expect(m.tables.find((t) => t.id === "silver.ref_fx_rates")!.lane).toBe("silver");
+    expect(m.tables.find((t) => t.id === "security.data_entitlements")!).toMatchObject({ lane: "security", domain: "access", rowFilter: null });
+    const fd = m.tables.find((t) => t.id === `${LB}.finding_disposition`)!;
+    expect(fd).toMatchObject({ lane: "lakebase", store: "lakebase", pkSource: "api", domain: "audit" });
+    expect(fd.columns.find((c) => c.name === "reviewer")!.nullable).toBe(true);
+    expect(fd.columns.find((c) => c.name === "status")!.nullable).toBe(false);
+    expect(m.lanes.find((l) => l.id === "bronze")!.meaning).toMatch(/^Extracts as landed from Workday/);
+    expect(m.lanes.find((l) => l.id === "lakebase")!.storage).toBe(`Lakebase · ${LB} (lakebase)`);
   });
 
   it("takes the declared domains, relationships and architecture as-is (nothing derived)", () => {
     expect(m.derived).toEqual({ domains: false, relationships: false, architecture: false, primaryKeys: false });
-    expect(m.domains.map((d) => d.id)).toEqual(["payer", "contracts", "claims", "pricing", "deals", "postdeal", "delivery", "ml", "mapa", "ops", "audit"]);
+    expect(m.domains.map((d) => d.id)).toEqual(["workforce", "expenses", "card", "attendees", "audit", "reference", "access", "notify"]);
     const all = m.domains.flatMap((d) => d.tables);
-    expect(all).toHaveLength(63);
-    expect(new Set(all).size).toBe(63);
-    expect(m.relationships).toHaveLength(62);
-    const wf = m.relationships.find((r) => r.from.table === "gold_decision.fact_position_waterfall")!;
-    expect(wf).toMatchObject({ to: { table: "gold_decision.fact_deal_scenarios", columns: ["scenario_id", "position"] }, label: "GTN waterfall steps" });
-    expect(m.architecture.nodes.map((n) => n.id)).toEqual(expect.arrayContaining(["snowflake", "model_n", "anaplan", "bronze", "gold", "lakebase", "app", "genie"]));
-    expect(m.architecture.edges.length).toBeGreaterThanOrEqual(12);
-    const mn = m.architecture.nodes.find((n) => n.id === "model_n")!;
-    expect(mn).toMatchObject({ zone: "outside", col: 0, mono: "MN" });
-    expect(mn.targets).toContain("bronze_notional.raw_contract_terms");
-    expect(m.architecture.nodes.find((n) => n.id === "gold")!.lane).toBe("gold");
+    expect(all).toHaveLength(36);
+    expect(new Set(all).size).toBe(36);
+    expect(m.relationships).toHaveLength(39);
+    const audit = m.relationships.find((r) => r.from.table === `${LB}.entitlement_audit`)!;
+    expect(audit).toMatchObject({ to: { table: "security.data_entitlements", columns: ["principal", "entitlement"] }, label: "change of entitlement", kind: "security" });
+    expect(m.architecture.nodes.map((n) => n.id)).toEqual(expect.arrayContaining(["workday", "concur_sae", "concur_dds", "concur_ade", "appzen", "bronze", "gold", "governance", "lakebase", "app", "users"]));
+    expect(m.architecture.edges.length).toBe(11);
+    const wd = m.architecture.nodes.find((n) => n.id === "workday")!;
+    expect(wd).toMatchObject({ zone: "outside", col: 0, mono: "WD", kind: "external", sub: "Workday HCM" });
+    expect(wd.targets).toContain("bronze.bronze_workday_workers");
+    const byId = (id: string) => m.architecture.nodes.find((n) => n.id === id)!;
+    expect(byId("gold")).toMatchObject({ lane: "gold", kind: "layer" });
+    expect(byId("governance")).toMatchObject({ lane: "security", kind: "service" });
+    expect(byId("lakebase")).toMatchObject({ lane: "lakebase", kind: "store" });
+    expect(byId("users")).toMatchObject({ lane: null, kind: "consumer" });
+    expect(m.footnote).toContain("Stryker UC09");
   });
 });
 
 describe("toErModel — degraded payloads never crash", () => {
   it("v1 payload (no domains / relationships / architecture / keys): derives them and says so", () => {
     const m = toErModel(v1Payload());
-    expect(m.tables).toHaveLength(63);
+    expect(m.tables).toHaveLength(36);
     expect(m.derived).toEqual({ domains: true, relationships: true, architecture: true, primaryKeys: true });
-    expect(m.domains.map((d) => d.id)).toEqual(["layer:bronze", "layer:silver", "layer:gold", "layer:ml", "layer:lakebase"]);
+    expect(m.domains.map((d) => d.id)).toEqual(["layer:bronze", "layer:silver", "layer:gold", "layer:security", "layer:lakebase"]);
     expect(m.domains.flatMap((d) => d.tables).sort()).toEqual(m.tables.map((t) => t.id).sort());
-    // FKs by key names: a *_id column that is another table's single-column key
-    expect(m.relationships.some((r) => r.from.table === "gold_decision.dim_deal_slice" && r.to.table === "gold_decision.dim_scenario")).toBe(true);
-    expect(m.architecture.nodes.map((n) => n.id)).toEqual(["bronze", "silver", "gold", "ml", "lakebase"]);
-    expect(m.architecture.edges.map((e) => `${e.from}>${e.to}`)).toEqual(["bronze>silver", "silver>gold", "gold>ml", "lakebase>gold"]);
+    // FKs by key names: a *_id column that is another table's single-column key (the owner named after it wins)
+    expect(m.relationships.some((r) => r.from.table === "gold.gold_spend_fact" && r.to.table === "silver.silver_cost_center")).toBe(true);
+    expect(m.relationships.some((r) => r.from.table === "bronze.bronze_workday_workers" && r.to.table === "bronze.bronze_workday_sup_orgs")).toBe(true);
+    expect(m.architecture.nodes.map((n) => n.id)).toEqual(["bronze", "silver", "gold", "security", "lakebase"]);
+    expect(m.architecture.edges.map((e) => `${e.from}>${e.to}`)).toEqual(["bronze>silver", "silver>gold", "gold>security", "lakebase>gold"]);
   });
 
-  it("minimal payload: lanes, derived domains, inferred keys and the derived FKs", () => {
+  it("minimal payload: lanes, derived domains, inferred keys, masks and the derived FKs", () => {
     const m = toErModel(MINIMAL);
-    expect(m.tables.map((t) => t.id)).toEqual(["gold_decision.fact_deal_scenarios", "gold_decision.dim_scenario", "bronze_notional.raw_claims_trx_monthly", "gtn_ops.slice_approval"]);
-    expect(m.lanes.map((l) => l.id)).toEqual(["bronze", "gold", "lakebase"]);
-    expect(m.tables.find((t) => t.name === "dim_scenario")!.primaryKey).toEqual(["scenario_id"]);
-    expect(m.tables.find((t) => t.name === "raw_claims_trx_monthly")!.primaryKey).toEqual([]);
+    expect(m.tables.map((t) => t.id)).toEqual(["silver.silver_worker", "silver.silver_expense_entry", "bronze.bronze_concur_sae_entries", `${LB}.disposition_history`]);
+    expect(m.lanes.map((l) => l.id)).toEqual(["bronze", "silver", "lakebase"]);
+    expect(m.tables.find((t) => t.name === "silver_worker")!.primaryKey).toEqual(["worker_id"]);
+    expect(m.tables.find((t) => t.name === "silver_worker")!.columns[1]).toMatchObject({ masked: true, maskFunction: "c.s.mask_name" });
+    expect(m.tables.find((t) => t.name === "silver_expense_entry")!.rowFilter).toBe("c.s.org_scope_filter(worker_id)");
+    expect(m.tables.find((t) => t.name === "bronze_concur_sae_entries")!.primaryKey).toEqual([]);
+    // entry_id is a single-column key of silver_expense_entry only (disposition_history declares "id"), so both
+    // the bronze extract and the Lakebase history point at it; worker_id points at silver_worker
     expect(m.relationships.map((r) => `${r.from.table}.${r.from.columns} → ${r.to.table}`)).toEqual([
-      "gold_decision.fact_deal_scenarios.scenario_id → gold_decision.dim_scenario", "gtn_ops.slice_approval.scenario_id → gold_decision.dim_scenario"]);
-    expect(m.domains.map((d) => d.name)).toEqual(["Gold · gold_decision", "Bronze · bronze_notional", "Lakebase · gtn_ops"]);
+      "silver.silver_expense_entry.worker_id → silver.silver_worker",
+      "bronze.bronze_concur_sae_entries.entry_id → silver.silver_expense_entry",
+      `${LB}.disposition_history.entry_id → silver.silver_expense_entry`,
+      `${LB}.disposition_history.worker_id → silver.silver_worker`]);
+    expect(m.domains.map((d) => d.name)).toEqual(["Silver · silver", "Bronze · bronze", `Lakebase · ${LB}`]);
   });
 
   it("garbage, envelopes and the flat spec shape", () => {
@@ -96,24 +121,26 @@ describe("toErModel — degraded payloads never crash", () => {
       expect(m.domains).toEqual([]);
     }
     expect(toErModel({ data: MINIMAL, source: "bundled" }).tables).toHaveLength(4);
-    const flat = toErModel({ schemas: { silver_contracting: "Conformed." }, tables: { "silver_contracting.dim_product": { comment: "Products", columns: [{ name: "product_id", type: "STRING" }] } } });
-    expect(flat.tables[0]).toMatchObject({ id: "silver_contracting.dim_product", lane: "silver", primaryKey: ["product_id"] });
+    const flat = toErModel({ schemas: { silver: "Conformed." }, tables: { "silver.silver_cost_center": { comment: "Cost centres", columns: [{ name: "cost_center_id", type: "STRING" }] } } });
+    expect(flat.tables[0]).toMatchObject({ id: "silver.silver_cost_center", lane: "silver", primaryKey: ["cost_center_id"] });
     // relationships naming unknown tables or columns are dropped, not drawn
-    const r = toErModel({ ...MINIMAL, relationships: [{ from: "gold_decision.dim_scenario.nope", to: "gold_decision.fact_deal_scenarios.scenario_id", label: "x" },
-      ["gold_decision.dim_scenario.scenario_id", "missing.table.id", "y"]] });
+    const r = toErModel({ ...MINIMAL, relationships: [{ from: "silver.silver_worker.nope", to: "silver.silver_expense_entry.worker_id", label: "x" },
+      ["silver.silver_worker.worker_id", "missing.table.id", "y"]] });
     expect(r.relationships).toEqual([]);
     expect(r.derived.relationships).toBe(false);
   });
 });
 
 describe("adapter helpers", () => {
-  it("parses ends, infers keys and humanizes names", () => {
-    expect(parseEnd("gtn_ops.mapa_event.(module, target)")).toEqual({ table: "gtn_ops.mapa_event", columns: ["module", "target"] });
-    expect(parseEnd("gold_decision.dim_scenario.scenario_id")).toEqual({ table: "gold_decision.dim_scenario", columns: ["scenario_id"] });
-    expect(parseEnd("dim_scenario.scenario_id", new Set(["gold_decision.dim_scenario"]))).toEqual({ table: "gold_decision.dim_scenario", columns: ["scenario_id"] });
-    expect(inferPrimaryKey([{ name: "deal_id" }, { name: "payer" }])).toEqual(["deal_id"]);
-    expect(inferPrimaryKey([{ name: "month" }, { name: "plan_id" }])).toEqual([]);
-    expect(humanize("fact_variance_bridge")).toBe("Variance bridge");
-    expect(humanize("mapa_alerts")).toBe("Alerts");
+  it("parses ends, infers keys, maps node kinds and humanizes names", () => {
+    expect(parseEnd(`${LB}.role_audit.(email, role)`)).toEqual({ table: `${LB}.role_audit`, columns: ["email", "role"] });
+    expect(parseEnd("gold.gold_spend_fact.allocation_id")).toEqual({ table: "gold.gold_spend_fact", columns: ["allocation_id"] });
+    expect(parseEnd("silver_worker.worker_id", new Set(["silver.silver_worker"]))).toEqual({ table: "silver.silver_worker", columns: ["worker_id"] });
+    expect(inferPrimaryKey([{ name: "entry_id" }, { name: "x" }])).toEqual(["entry_id"]);
+    expect(inferPrimaryKey([{ name: "currency" }, { name: "rate_date" }])).toEqual([]);
+    expect(humanize("silver_card_transaction")).toBe("Card transaction");
+    expect(humanize("gold_org_closure")).toBe("Org closure");
+    expect(humanize("ref_fx_rates")).toBe("Fx rates");
+    expect(["external", "uc", "lakebase", "app", "users", "governance", "?"].map(archKind)).toEqual(["external", "layer", "store", "service", "consumer", "service", "service"]);
   });
 });

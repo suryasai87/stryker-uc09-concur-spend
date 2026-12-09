@@ -1,0 +1,100 @@
+{
+ "meta": {
+  "source": "uc",
+  "mode": "obo",
+  "viewer_email": "deployer@example.com",
+  "scope_worker_id": "W1001",
+  "scope_label": "Your org (14 people)",
+  "pii": "masked",
+  "as_of": "2026-12-09T09:00:00Z"
+ },
+ "masks": [
+  {
+   "table": "silver.silver_worker",
+   "column": "name",
+   "mask_function": "mask_name",
+   "masked_example": "J*** D***",
+   "layer": "silver"
+  },
+  {
+   "table": "silver.silver_worker",
+   "column": "national_id",
+   "mask_function": "mask_national_id",
+   "masked_example": "***-**-1234",
+   "layer": "silver"
+  },
+  {
+   "table": "gold.gold_attendee_fact",
+   "column": "npi",
+   "mask_function": "mask_npi",
+   "masked_example": "******1234",
+   "layer": "gold"
+  }
+ ],
+ "row_filters": [
+  {
+   "table": "gold.gold_spend_fact",
+   "filter_function": "org_scope_filter",
+   "columns": [
+    "employee_id"
+   ],
+   "layer": "gold"
+  }
+ ],
+ "functions": [
+  {
+   "name": "org_scope_filter",
+   "kind": "row_filter",
+   "definition": "CREATE FUNCTION org_scope_filter(employee_id STRING) RETURN ...",
+   "comment": "Own + reportees, FINANCE_AUDIT sees all"
+  },
+  {
+   "name": "mask_name",
+   "kind": "mask",
+   "definition": "CREATE FUNCTION mask_name(v STRING) RETURN CASE WHEN has_pii_unmask() THEN v ELSE ... END",
+   "comment": "Initial + ***"
+  }
+ ],
+ "entitlements": [
+  {
+   "principal": "auditor@example.com",
+   "entitlement": "FINANCE_AUDIT",
+   "reason": "Quarterly T&E audit",
+   "granted_by": "deployer@example.com",
+   "granted_at": "2026-12-01T10:00:00Z",
+   "expires_at": null
+  }
+ ],
+ "access_matrix": [
+  {
+   "persona": "D*** P***",
+   "worker_id": "W1001",
+   "level_label": "L2 \u00b7 President",
+   "rows_visible": 2680,
+   "spend_usd": 1234567.89,
+   "pii": "masked",
+   "basis": "own + 13 reportees"
+  },
+  {
+   "persona": "K*** L***",
+   "worker_id": "W1020",
+   "level_label": "L4 \u00b7 Manager",
+   "rows_visible": 640,
+   "spend_usd": 290000,
+   "pii": "masked",
+   "basis": "own + 3 reportees"
+  }
+ ],
+ "entitlement_history": [
+  {
+   "version": 3,
+   "timestamp": "2026-12-01T10:00:00Z",
+   "user": "deployer@example.com",
+   "operation": "WRITE"
+  }
+ ],
+ "explanation": [
+  "Every PII column carries a Unity Catalog column mask.",
+  "One row filter keeps a row when its employee is the viewer or below the viewer in Workday."
+ ]
+}

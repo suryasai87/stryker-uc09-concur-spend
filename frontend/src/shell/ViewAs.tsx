@@ -19,7 +19,7 @@ export function ViewAsSwitcher({ className }: { className?: string }) {
   return (
     <div className={cx("flex items-center gap-1.5", className)} data-testid="view-as-switcher">
       <label htmlFor={id} className="flex items-center gap-1 text-ui-xs font-semibold text-muted-foreground">
-        <UserRoundSearch size={14} aria-hidden /> <span className="hidden xl:inline">View as employee</span><span className="sr-only xl:hidden">View as employee</span>
+        <UserRoundSearch size={14} aria-hidden /><span className="sr-only xl:not-sr-only">View as employee</span>
       </label>
       <select id={id} name="view_as" value={current} disabled={s.personasLoading && !s.personas.length}
         onChange={(e) => s.setViewAs(e.target.value || null)}

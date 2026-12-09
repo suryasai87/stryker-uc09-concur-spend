@@ -1,0 +1,39 @@
+{
+ "meta": {
+  "source": "lakebase",
+  "mode": "obo",
+  "viewer_email": "deployer@example.com",
+  "scope_worker_id": "W1001",
+  "scope_label": "Your org (14 people)",
+  "pii": "masked",
+  "as_of": "2026-12-09T09:00:00Z"
+ },
+ "channels": {
+  "teams": "simulated",
+  "email": "simulated"
+ },
+ "messages": [
+  {
+   "id": 1,
+   "kind": "ESCALATION",
+   "channel": "TEAMS",
+   "recipient": "manager@example.com",
+   "subject": "SLA breached: E-5001",
+   "body": "Finding E-5001 is 9 days old (SLA 5).",
+   "status": "SIMULATED",
+   "related_entry_id": "E-5001",
+   "created_at": "2026-12-09T08:00:00Z"
+  },
+  {
+   "id": 2,
+   "kind": "RECOVERY_NOTICE",
+   "channel": "EMAIL",
+   "recipient": "s***@example.com",
+   "subject": "Recovery of $150.00",
+   "body": "Please repay the minibar charge.",
+   "status": "SIMULATED",
+   "related_entry_id": "E-5001",
+   "created_at": "2026-12-09T08:05:00Z"
+  }
+ ]
+}

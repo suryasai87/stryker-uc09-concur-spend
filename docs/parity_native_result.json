@@ -1,0 +1,84 @@
+{
+ "personas": [
+  {
+   "persona_worker": "100102",
+   "native_current_user": "suryasai.turaga@databricks.com",
+   "uc_alloc_rows": 48,
+   "uc_entries": 43,
+   "uc_spend_usd": 20386.68,
+   "uc_findings": 43,
+   "app_view_as_entries": 43,
+   "app_view_as_spend_usd": 20386.68,
+   "app_view_as_findings": 43,
+   "python_rule_people": 14,
+   "match": true
+  },
+  {
+   "persona_worker": "100101",
+   "native_current_user": "suryasai.turaga@databricks.com",
+   "uc_alloc_rows": 88,
+   "uc_entries": 80,
+   "uc_spend_usd": 37658.61,
+   "uc_findings": 80,
+   "app_view_as_entries": 80,
+   "app_view_as_spend_usd": 37658.61,
+   "app_view_as_findings": 80,
+   "python_rule_people": 31,
+   "match": true
+  },
+  {
+   "persona_worker": "100104",
+   "native_current_user": "suryasai.turaga@databricks.com",
+   "uc_alloc_rows": 5,
+   "uc_entries": 5,
+   "uc_spend_usd": 2016.35,
+   "uc_findings": 5,
+   "app_view_as_entries": 5,
+   "app_view_as_spend_usd": 2016.35,
+   "app_view_as_findings": 5,
+   "python_rule_people": 3,
+   "match": true
+  },
+  {
+   "persona_worker": "100107",
+   "native_current_user": "suryasai.turaga@databricks.com",
+   "uc_alloc_rows": 13,
+   "uc_entries": 12,
+   "uc_spend_usd": 4876.63,
+   "uc_findings": 12,
+   "app_view_as_entries": 12,
+   "app_view_as_spend_usd": 4876.63,
+   "app_view_as_findings": 12,
+   "python_rule_people": 6,
+   "match": true
+  },
+  {
+   "persona_worker": "100111",
+   "native_current_user": "suryasai.turaga@databricks.com",
+   "uc_alloc_rows": 11,
+   "uc_entries": 11,
+   "uc_spend_usd": 1868.8,
+   "uc_findings": 11,
+   "app_view_as_entries": 11,
+   "app_view_as_spend_usd": 1868.8,
+   "app_view_as_findings": 11,
+   "python_rule_people": 3,
+   "match": true
+  },
+  {
+   "persona_worker": "100119",
+   "native_current_user": "suryasai.turaga@databricks.com",
+   "uc_alloc_rows": 6,
+   "uc_entries": 6,
+   "uc_spend_usd": 892.8,
+   "uc_findings": 6,
+   "app_view_as_entries": 6,
+   "app_view_as_spend_usd": 892.8,
+   "app_view_as_findings": 6,
+   "python_rule_people": 1,
+   "match": true
+  }
+ ],
+ "distinct_counts": 6,
+ "all_match": true
+}

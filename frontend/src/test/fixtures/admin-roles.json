@@ -1,0 +1,41 @@
+{
+ "meta": {
+  "source": "lakebase",
+  "mode": "obo",
+  "viewer_email": "deployer@example.com",
+  "scope_worker_id": "W1001",
+  "scope_label": "Your org (14 people)",
+  "pii": "masked",
+  "as_of": "2026-12-09T09:00:00Z"
+ },
+ "roles": [
+  "admin",
+  "appzen_reviewer",
+  "viewer"
+ ],
+ "assignments": [
+  {
+   "email": "deployer@example.com",
+   "role": "admin",
+   "granted_by": "bootstrap",
+   "granted_at": "2026-12-01T09:00:00Z"
+  },
+  {
+   "email": "reviewer@example.com",
+   "role": "appzen_reviewer",
+   "granted_by": "deployer@example.com",
+   "granted_at": "2026-12-02T09:00:00Z"
+  }
+ ],
+ "audit": [
+  {
+   "id": 1,
+   "action": "GRANT",
+   "email": "reviewer@example.com",
+   "role": "appzen_reviewer",
+   "actor": "deployer@example.com",
+   "reason": "AP audit team",
+   "at": "2026-12-02T09:00:00Z"
+  }
+ ]
+}

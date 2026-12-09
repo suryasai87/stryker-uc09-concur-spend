@@ -26,7 +26,8 @@ function ActionButton({ label, icon, variant, disabledReason, onClick, testId }:
     <Button size="sm" variant={variant} icon={icon} disabled={!!disabledReason} onClick={onClick} data-testid={testId}
       aria-label={disabledReason ? `${label} (unavailable: ${disabledReason})` : label}>{label}</Button>
   );
-  return disabledReason ? <Tooltip content={disabledReason} side="top"><span tabIndex={0} className="inline-flex">{btn}</span></Tooltip> : btn;
+  // one stable structure whether or not the action is allowed (so the button is never remounted when access resolves)
+  return <Tooltip content={disabledReason} side="top"><span tabIndex={disabledReason ? 0 : undefined} className="inline-flex">{btn}</span></Tooltip>;
 }
 
 export default function Audit() {
@@ -102,7 +103,7 @@ export default function Audit() {
         )} />
 
       {conflict && <InlineAlert tone="warning" testId="conflict-alert">{CONFLICT_TEXT}: the queue now shows the latest version. Review it and try again.</InlineAlert>}
-      {blocked && <InlineAlert tone="info" testId="readonly-alert">{blocked}</InlineAlert>}
+      {blocked && !(session.meLoading && !session.me) && <InlineAlert tone="info" testId="readonly-alert">{blocked}</InlineAlert>}
       {slaBusy && <InlineAlert tone="info">Running the SLA check…</InlineAlert>}
       {slaError && <InlineAlert tone="destructive" testId="sla-error">{slaError}</InlineAlert>}
       {sla && (

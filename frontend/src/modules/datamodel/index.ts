@@ -1,8 +1,8 @@
-// Public surface of the data-model explorer module (see README.md). No index.tsx on purpose: App.tsx lazy-loads
-// frontend/src/modules/*/index.tsx as concept pages, and this module is a component, not a page.
+// Public surface of the data-model explorer module (see README.md). The Data Model page lazy-loads it; the
+// React Flow canvas inside is a second lazy chunk.
 export { ErExplorer } from "./ErExplorer";
 export type { ErExplorerProps } from "./ErExplorer";
-export { toErModel, humanize, inferPrimaryKey, parseEnd, TABLE_LABELS } from "./adapter";
+export { DEFAULT_LAKEBASE_SCHEMA, archKind, humanize, inferPrimaryKey, parseEnd, TABLE_LABELS, toErModel } from "./adapter";
 export { MEDALLION_LANES, PRODUCTS } from "./config";
 export { layoutEr, focusOf, gridOf } from "./layout";
 export type { ErLayout } from "./layout";

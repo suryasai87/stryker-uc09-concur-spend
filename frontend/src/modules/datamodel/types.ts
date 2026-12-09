@@ -1,5 +1,5 @@
-// The generic ER model the explorer draws. An app-specific adapter (see adapter.ts for the MAPA one) turns its own
-// data-model payload into this shape; nothing below knows about MAPA.
+// The generic ER model the explorer draws. An app-specific adapter (adapter.ts: the UC09 one) turns its own
+// data-model payload into this shape; nothing below knows about the app.
 
 /** The four zoom levels, top to bottom. */
 export type ErLevel = "architecture" | "domain" | "entity" | "column";
@@ -18,10 +18,13 @@ export interface ErColumn {
   pk: boolean;
   /** null when the source does not say. */
   nullable: boolean | null;
+  /** A Unity Catalog column mask is attached (shown with a lock icon). */
+  masked: boolean;
+  maskFunction: string | null;
 }
 
 export interface ErTable {
-  /** Unique id across stores, e.g. "gold_decision.dim_scenario" or "gtn_ops.slice_approval". */
+  /** Unique id across stores, e.g. "gold.gold_spend_fact" or "stryker_uc09_concur_spend.finding_disposition". */
   id: string;
   name: string;
   /** Plain-language label for the entity view. */
@@ -37,6 +40,8 @@ export interface ErTable {
   primaryKey: string[];
   pkSource: "declared" | "inferred" | "api" | "derived" | null;
   producer: string | null;
+  /** The org-hierarchy row filter attached to the table (null = none). */
+  rowFilter: string | null;
   columns: ErColumn[];
 }
 

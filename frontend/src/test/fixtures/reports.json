@@ -1,0 +1,41 @@
+{
+ "meta": {
+  "source": "uc",
+  "mode": "obo",
+  "viewer_email": "deployer@example.com",
+  "scope_worker_id": "W1001",
+  "scope_label": "Your org (14 people)",
+  "pii": "masked",
+  "as_of": "2026-12-09T09:00:00Z"
+ },
+ "reports": [
+  {
+   "report_id": "R-301",
+   "report_name": "Boston KOL dinner + hotel",
+   "employee_id": "W1031",
+   "employee_name": "S*** T***",
+   "submit_date": "2026-12-04",
+   "approval_status": "Pending Approval",
+   "payment_status": "Not Paid",
+   "total_usd": 1638.0,
+   "entries": 2,
+   "currency": "USD",
+   "high_risk_entries": 1,
+   "days_pending": 5
+  },
+  {
+   "report_id": "R-302",
+   "report_name": "Q4 territory travel",
+   "employee_id": "W1031",
+   "employee_name": "S*** T***",
+   "submit_date": "2026-12-04",
+   "approval_status": "Approved",
+   "payment_status": "Paid",
+   "total_usd": 1638.0,
+   "entries": 2,
+   "currency": "USD",
+   "high_risk_entries": 0,
+   "days_pending": null
+  }
+ ]
+}

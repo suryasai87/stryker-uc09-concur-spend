@@ -117,6 +117,8 @@ export function useSession(): Session {
 /** Why a write is not allowed for this viewer (null = allowed). */
 export function writeBlockReason(s: Session, roles: AppRole[], what = "act"): string | null {
   if (s.isViewingAs) return `Read-only while viewing as an employee. Exit "View as" to ${what}.`;
+  if (!s.me && s.meLoading) return "Checking your access…";
+  if (!s.me) return "Your identity could not be loaded, so changes are disabled.";
   if (!s.hasRole(...roles)) return `Requires the ${roles.map((r) => r.replace("_", " ")).join(" or ")} app role.`;
   return null;
 }

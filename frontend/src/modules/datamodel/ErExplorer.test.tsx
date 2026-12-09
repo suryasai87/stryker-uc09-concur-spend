@@ -2,12 +2,13 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import fixture from "./__fixtures__/data-model.json";
-import { mockRaster } from "./__fixtures__/raster";
+import { captureDownloads, fakeRaster } from "./__fixtures__/raster";
 import { toErModel } from "./adapter";
 import { ErExplorer } from "./ErExplorer";
 
 const model = toErModel(fixture);
 const SLOW = { timeout: 8000 };
+const PREFIX = "stryker-uc09-concur-spend-data-model";
 
 async function canvasAt(level: string) {
   await waitFor(() => expect(screen.getByTestId("erd-canvas")).toHaveAttribute("data-level", level), SLOW);
@@ -15,7 +16,7 @@ async function canvasAt(level: string) {
 }
 
 function setup() {
-  render(<ErExplorer model={model} filePrefix="mapa-data-model" sourceSlot={<span data-testid="src">Bundled snapshot</span>} />);
+  render(<ErExplorer model={model} filePrefix={PREFIX} sourceSlot={<span data-testid="src">Unity Catalog</span>} />);
   return userEvent.setup();
 }
 
@@ -24,28 +25,30 @@ describe("ErExplorer — zoom levels", () => {
     const user = setup();
     let c = await canvasAt("architecture");
     expect(c).toHaveAttribute("data-arch", String(model.architecture.nodes.length));
-    expect(screen.getByTestId("erd-arch-model_n")).toHaveTextContent("Model N");
-    expect(screen.getByTestId("erd-arch-anaplan")).toHaveTextContent("Anaplan");
+    expect(await screen.findByTestId("erd-arch-workday")).toHaveTextContent("Workday");
+    expect(screen.getByTestId("erd-arch-appzen")).toHaveTextContent("AppZen");
     expect(screen.getByTestId("src")).toBeInTheDocument();
     expect(screen.getByTestId("erd-zoom-out")).toBeDisabled();
 
     await user.click(screen.getByRole("radio", { name: "Domains" }));
     c = await canvasAt("domain");
-    expect(c).toHaveAttribute("data-domains", "11");
-    expect(screen.getByTestId("erd-domain-mapa")).toHaveTextContent("MAPA v2 deal record");
-    for (const l of ["bronze", "silver", "gold", "ml", "lakebase"]) expect(screen.getByTestId(`erd-lane-${l}`)).toBeInTheDocument();
+    expect(c).toHaveAttribute("data-domains", "8");
+    expect(await screen.findByTestId("erd-domain-audit")).toHaveTextContent("AppZen audit & dispositions");
+    for (const l of ["bronze", "silver", "gold", "security", "lakebase"]) expect(screen.getByTestId(`erd-lane-${l}`)).toBeInTheDocument();
     expect(screen.getAllByTestId("erd-logo-lakebase").length).toBeGreaterThan(0);
-    expect(screen.getByTestId("erd-ext-model_n")).toBeInTheDocument();
+    expect(screen.getByTestId("erd-ext-workday")).toBeInTheDocument();
 
     await user.click(screen.getByRole("radio", { name: "Entities" }));
     c = await canvasAt("entity");
-    expect(c).toHaveAttribute("data-tables", "63");
-    expect(screen.getByTestId("erd-table-gold_decision.dim_scenario")).toHaveTextContent("Deal scenario");
-    expect(screen.getByTestId("erd-table-gold_decision.dim_scenario")).not.toHaveTextContent("is_hero");
+    expect(c).toHaveAttribute("data-tables", "36");
+    expect(await screen.findByTestId("erd-table-gold.gold_spend_fact")).toHaveTextContent("Spend fact (allocation grain)");
+    expect(screen.getByTestId("erd-table-gold.gold_spend_fact")).not.toHaveTextContent("transaction_month");
+    expect(within(screen.getByTestId("erd-table-gold.gold_spend_fact")).getByTestId("erd-row-filter")).toBeInTheDocument();
 
     await user.click(screen.getByRole("radio", { name: "Columns" }));
     c = await canvasAt("column");
-    expect(within(screen.getByTestId("erd-table-gold_decision.dim_scenario")).getByText("is_hero")).toBeInTheDocument();
+    expect(await within(await screen.findByTestId("erd-table-gold.gold_spend_fact")).findByText("transaction_month")).toBeInTheDocument();
+    expect(within(screen.getByTestId("erd-table-silver.silver_worker")).getAllByTestId("erd-masked-col")).toHaveLength(5);
     expect(screen.getByTestId("erd-edges")).toHaveAttribute("data-count", c.getAttribute("data-edges"));
     expect(screen.getByTestId("erd-legend")).toHaveTextContent("Logical foreign key");
   });
@@ -53,31 +56,30 @@ describe("ErExplorer — zoom levels", () => {
   it("clicking zooms in (layer → domains → entities → columns) and the breadcrumb / Zoom out go back up", async () => {
     setup();
     await canvasAt("architecture");
-    fireEvent.click(screen.getByTestId("erd-arch-gold"));
+    fireEvent.click(await screen.findByTestId("erd-arch-gold"));
     await canvasAt("domain");
     expect(screen.getByTestId("erd")).toHaveAttribute("data-focus", "gold");
-    expect(screen.getByTestId("erd-breadcrumb")).toHaveTextContent("Architecture›Domains›Gold layer".replace(/›/g, ""));
+    expect(screen.getByTestId("erd-breadcrumb")).toHaveTextContent("ArchitectureDomainsGold layer");
 
-    fireEvent.click(screen.getByTestId("erd-domain-deals"));
+    fireEvent.click(await screen.findByTestId("erd-domain-expenses"));
     await canvasAt("entity");
-    expect(screen.getByTestId("erd")).toHaveAttribute("data-focus", "deals");
-    const crumbs = screen.getByTestId("erd-breadcrumb");
-    expect(crumbs).toHaveTextContent("Deal scenarios & decisions");
-    expect(screen.getByTestId("erd-focus-summary")).toHaveTextContent("One scenario_id from payer ask to signed position");
+    expect(screen.getByTestId("erd")).toHaveAttribute("data-focus", "expenses");
+    expect(screen.getByTestId("erd-breadcrumb")).toHaveTextContent("Expense reports & entries (Concur SAE)");
+    expect(screen.getByTestId("erd-focus-summary")).toHaveTextContent("Report headers, entries and cost-centre allocations");
 
-    fireEvent.click(screen.getByTestId("erd-table-gold_decision.dim_deal_slice"));
+    fireEvent.click(await screen.findByTestId("erd-table-silver.silver_allocation"));
     await canvasAt("column");
-    expect(screen.getByTestId("erd")).toHaveAttribute("data-focus", "deals › gold_decision.dim_deal_slice");
-    expect(screen.getByTestId("erd-breadcrumb")).toHaveTextContent("Deal slice");
+    expect(screen.getByTestId("erd")).toHaveAttribute("data-focus", "expenses › silver.silver_allocation");
+    expect(screen.getByTestId("erd-breadcrumb")).toHaveTextContent("Allocation (USD)");
 
     // breadcrumb: back to the domain's entities
-    fireEvent.click(within(screen.getByTestId("erd-breadcrumb")).getByRole("button", { name: "Deal scenarios & decisions" }));
+    fireEvent.click(within(screen.getByTestId("erd-breadcrumb")).getByRole("button", { name: "Expense reports & entries (Concur SAE)" }));
     await canvasAt("entity");
-    expect(screen.getByTestId("erd")).toHaveAttribute("data-focus", "deals");
+    expect(screen.getByTestId("erd")).toHaveAttribute("data-focus", "expenses");
     // Zoom out: entities → domains (the domain stays highlighted) → architecture
     fireEvent.click(screen.getByTestId("erd-zoom-out"));
     await canvasAt("domain");
-    expect(screen.getByTestId("erd")).toHaveAttribute("data-focus", "deals");
+    expect(screen.getByTestId("erd")).toHaveAttribute("data-focus", "expenses");
     fireEvent.click(within(screen.getByTestId("erd-breadcrumb")).getByRole("button", { name: "Domains" }));
     await waitFor(() => expect(screen.getByTestId("erd")).toHaveAttribute("data-focus", ""));
     fireEvent.click(screen.getByTestId("erd-zoom-out"));
@@ -85,60 +87,62 @@ describe("ErExplorer — zoom levels", () => {
     fireEvent.click(screen.getByTestId("erd-fit"));
   });
 
-  it("a table at the Columns level opens the drawer with columns, types, keys, comments and relationships", async () => {
+  it("a table at the Columns level opens the drawer with columns, types, keys, masks, the row filter and relationships", async () => {
     setup();
     await canvasAt("architecture");
     fireEvent.click(screen.getByRole("radio", { name: "Columns" }));
     await canvasAt("column");
-    fireEvent.click(screen.getByTestId("erd-table-gold_decision.fact_position_waterfall"));
+    fireEvent.click(await screen.findByTestId("erd-table-silver.silver_allocation"));
     const dialog = await screen.findByTestId("erd-table-drawer");
-    const cols = within(dialog).getByRole("table", { name: "Columns of fact_position_waterfall" });
-    expect(cols).toHaveTextContent("step_order");
-    expect(cols).toHaveTextContent("BIGINT");
-    expect(cols).toHaveTextContent("FK → gold_decision.fact_deal_scenarios.scenario_id,position");
-    expect(dialog).toHaveTextContent("scenario_id, position, step_order (declared)");
-    expect(within(dialog).getByTestId("erd-drawer-relationships")).toHaveTextContent("GTN waterfall steps");
+    const cols = within(dialog).getByRole("table", { name: "Columns of silver_allocation" });
+    expect(cols).toHaveTextContent("cost_center_id");
+    expect(cols).toHaveTextContent("DECIMAL(5,2)");
+    expect(cols).toHaveTextContent("FK → silver.silver_cost_center.cost_center_id");
+    expect(dialog).toHaveTextContent("allocation_id (declared)");
+    expect(dialog).toHaveTextContent("org_scope_filter(employee_id)");
+    expect(within(dialog).getByTestId("erd-drawer-relationships")).toHaveTextContent("allocation of entry");
     // follow a relationship to the other table
-    fireEvent.click(within(dialog).getByRole("button", { name: "fact_deal_scenarios.(scenario_id, position)" }));
-    expect(await screen.findByRole("table", { name: "Columns of fact_deal_scenarios" })).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: "silver_expense_entry.entry_id" }));
+    const entry = await screen.findByRole("table", { name: "Columns of silver_expense_entry" });
+    expect(within(entry).getAllByTestId("erd-drawer-masked")).toHaveLength(1); // card_last4
     fireEvent.keyDown(document, { key: "Escape" });
     await waitFor(() => expect(screen.queryByTestId("erd-table-drawer")).not.toBeInTheDocument());
   });
 
-  it("an outside system opens its details (role, what the app reads, write-back)", async () => {
+  it("an outside system opens its details (role, what lands where, write-back)", async () => {
     setup();
     await canvasAt("architecture");
-    fireEvent.click(screen.getByTestId("erd-arch-model_n"));
+    fireEvent.click(await screen.findByTestId("erd-arch-workday"));
     const dialog = await screen.findByTestId("erd-arch-drawer");
-    expect(dialog).toHaveTextContent("Contract and rebate system of record");
+    expect(dialog).toHaveTextContent("System of record for workers");
     expect(dialog).toHaveTextContent("Write-back");
-    expect(dialog).toHaveTextContent("bronze_notional.raw_contract_terms");
+    expect(dialog).toHaveTextContent("bronze.bronze_workday_workers");
     expect(await canvasAt("architecture")).toBeInTheDocument(); // details, not a zoom
   });
 });
 
 describe("ErExplorer — export", () => {
   it("Export SVG and Download PNG save the current level", async () => {
-    mockRaster();
+    fakeRaster();
     vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("offline"); }));
     const saved: { name: string; blob: Blob }[] = [];
     let last: Blob | null = null;
     Object.assign(URL, { createObjectURL: vi.fn((b: Blob) => { last = b; return "blob:x"; }), revokeObjectURL: vi.fn() });
-    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) { saved.push({ name: this.download, blob: last! }); });
+    captureDownloads((a) => { saved.push({ name: a.download, blob: last! }); });
     const user = setup();
     await canvasAt("architecture");
     await user.click(screen.getByRole("radio", { name: "Entities" }));
     await canvasAt("entity");
 
     await user.click(screen.getByTestId("erd-export-svg"));
-    await waitFor(() => expect(screen.getByTestId("erd-export-status")).toHaveTextContent("Downloaded mapa-data-model-entities.svg"), SLOW);
+    await waitFor(() => expect(screen.getByTestId("erd-export-status")).toHaveTextContent(`Downloaded ${PREFIX}-entities.svg`), SLOW);
     const svg = await saved[0].blob.text();
-    expect(saved[0].name).toBe("mapa-data-model-entities.svg");
-    for (const t of ["dim_scenario", "mapa_deal_context", "slice_approval", "raw_claims_trx_monthly", "model_cards"]) expect(svg).toContain(t);
+    expect(saved[0].name).toBe(`${PREFIX}-entities.svg`);
+    for (const t of ["gold_spend_fact", "finding_disposition", "data_entitlements", "bronze_workday_workers", "ref_fx_rates"]) expect(svg).toContain(t);
 
     await user.click(screen.getByTestId("erd-export-png"));
-    await waitFor(() => expect(screen.getByTestId("erd-export-status")).toHaveTextContent("Downloaded mapa-data-model-entities.png"), SLOW);
-    expect(saved[1].name).toBe("mapa-data-model-entities.png");
+    await waitFor(() => expect(screen.getByTestId("erd-export-status")).toHaveTextContent(`Downloaded ${PREFIX}-entities.png`), SLOW);
+    expect(saved[1].name).toBe(`${PREFIX}-entities.png`);
     expect(saved[1].blob.type).toBe("image/png");
   });
 
