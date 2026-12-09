@@ -284,8 +284,8 @@ export type GovernanceProof = {
     sample: { employee_id: string; employee_name: string; amount_usd: number }[];
     app_rule_rows: number;
     match: boolean;
-  };
-  mask_function: { sql: string; input_hint: string; output: string };
+  } | null;
+  mask_function: { sql: string; input_hint: string; output: string } | null;
   parity: {
     persona: string;
     worker_id: string;

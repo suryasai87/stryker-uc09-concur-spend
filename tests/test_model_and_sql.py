@@ -98,3 +98,26 @@ def test_snapshot_is_masked(snapshot):
         assert "***" in w["full_name"] and w["home_address"] == "*** REDACTED ***"
     for t in snapshot["tables"].values():
         assert 1 <= len(t) <= 100
+
+
+def test_functions_replaced_only_when_changed():
+    calls = []
+    first = medallion.functions_sql(FQ)
+    stamped = {medallion.stamp(st)[0]: medallion.stamp(st)[2] for st in first}
+
+    def sql_new(stmt):
+        calls.append(stmt)
+        return [] if "information_schema.routines" in stmt else []
+
+    assert len(medallion.apply_functions(sql_new, "cat", "sch", FQ)) == len(first)
+    existing = [[n, re.search(r"COMMENT '((?:[^'\\]|\\.)*)'", st).group(1)] for n, st in stamped.items()]
+
+    def sql_same(stmt):
+        if "information_schema.routines" in stmt:
+            return existing
+        calls.append(stmt)
+        return []
+
+    calls.clear()
+    assert medallion.apply_functions(sql_same, "cat", "sch", FQ) == []
+    assert calls == []

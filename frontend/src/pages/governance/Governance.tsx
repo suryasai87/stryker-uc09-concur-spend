@@ -32,6 +32,13 @@ function FunctionBlock({ f }: { f: GovernanceData["functions"][number] }) {
 
 function ProofPanel({ proof }: { proof: GovernanceProof }) {
   const a = proof.as_you;
+  if (!a || !proof.mask_function) {
+    return (
+      <div data-testid="proof-degraded">
+        <EmptyState title="Live proof unavailable right now" detail={proof.meta?.note || "Unity Catalog did not answer the proof queries; run it again in a moment."} />
+      </div>
+    );
+  }
   return (
     <div className="space-y-4" data-testid="proof">
       <div className="grid gap-4 xl:grid-cols-2">

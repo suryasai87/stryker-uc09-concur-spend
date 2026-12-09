@@ -408,7 +408,7 @@ def build_router(svc: Service) -> APIRouter:
                         "columns": ["employee_id"], "layer": t.layer, "verified_in_uc": t.name in live_rf} for t in cm.row_filtered_tables()]
         functions = [{"name": f"{fq}.{x['routine_name']}", "kind": "mask" if x["routine_name"].startswith("mask_") else
                       ("row_filter" if x["routine_name"] == cm.RLS_FUNCTION else "helper"),
-                      "definition": x.get("routine_definition") or "", "comment": x.get("comment") or ""} for x in (fns or [])]
+                      "definition": x.get("routine_definition") or "", "comment": re.sub(r"\s*\[ddl:\w+\]$", "", x.get("comment") or "")} for x in (fns or [])]
         functions.sort(key=lambda f: ({"row_filter": 0, "helper": 1, "mask": 2}[f["kind"]], f["name"]))
         ents = [{**e, "granted_at": _iso(e.get("granted_at")), "expires_at": _iso(e.get("expires_at"))} for e in sec.entitlements]
         matrix = _access_matrix(sec, fact or [], svc.s.app_name)

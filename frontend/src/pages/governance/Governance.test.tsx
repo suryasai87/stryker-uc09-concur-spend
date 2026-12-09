@@ -42,6 +42,14 @@ describe("Governance", () => {
     expect(panel).toHaveTextContent("parity run #17");
   });
 
+  it("shows a degraded notice instead of crashing when the proof payload is degraded", async () => {
+    const degraded = { meta: { ...proof.meta, source: "synthetic", mode: "synthetic", note: "Degraded: UCError" }, as_you: null,
+      mask_function: null, parity: [], all_match: false, run_id: null };
+    const { user } = setup(degraded as unknown as Handler);
+    await user.click(await screen.findByTestId("run-proof"));
+    expect(await screen.findByTestId("proof-degraded")).toHaveTextContent("Degraded: UCError");
+  });
+
   it("flags a persona whose UC rows differ from the app rule", async () => {
     const { user } = setup(proofMismatch);
     await user.click(await screen.findByTestId("run-proof"));

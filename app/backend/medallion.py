@@ -11,6 +11,8 @@ leader: masked PII and org-scoped rows.
 """
 from __future__ import annotations
 
+import hashlib
+import re
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Callable, Iterable
@@ -145,6 +147,30 @@ COMMENT 'COLUMN MASK for HCP NPI / licence numbers: last 4 only, unless pii_visi
 RETURN CASE WHEN v IS NULL THEN NULL WHEN {pv} THEN v ELSE concat('******', right(v, 4)) END""",
     ]
     return f
+
+
+def stamp(stmt: str) -> tuple[str, str, str]:
+    """(function name, ddl hash, statement with the hash appended to its COMMENT)."""
+    name = re.search(r"FUNCTION \S+?\.(\w+)\(", stmt).group(1)
+    h = hashlib.sha256(stmt.encode()).hexdigest()[:12]
+    return name, h, re.sub(r"COMMENT '((?:[^'\\]|\\.)*)'", lambda m: f"COMMENT '{m.group(1)} [ddl:{h}]'", stmt, count=1)
+
+
+def apply_functions(sql: SqlFn, catalog: str, schema: str, fq: str) -> list[str]:
+    """Create / replace only the functions whose definition changed (replacing drops EXECUTE grants)."""
+    try:
+        existing = {r[0]: (r[1] or "") for r in sql(
+            f"SELECT routine_name, comment FROM {catalog}.information_schema.routines WHERE routine_schema = '{schema}'")}
+    except Exception:  # noqa: BLE001
+        existing = {}
+    replaced = []
+    for st in functions_sql(fq):
+        name, h, stamped = stamp(st)
+        if f"[ddl:{h}]" in existing.get(name, ""):
+            continue
+        sql(stamped)
+        replaced.append(name)
+    return replaced
 
 
 # ------------------------------------------------------------------------------------------ bronze load
@@ -367,9 +393,11 @@ def build(sql: SqlFn, fq: str, bundle: Bundle | None, app_sp_client_id: str | No
     for t in first:
         for st in table_ddl(fq, t):
             sql(st)
-    for st in functions_sql(fq):
-        sql(st)
-    log("functions ready")
+    replaced = apply_functions(sql, catalog, schema, fq)
+    for g in grants_to:  # CREATE OR REPLACE resets a function's grants: re-grant right away, not at the end
+        for fn in replaced:
+            sql(f"GRANT EXECUTE ON FUNCTION {fq}.{fn} TO `{g}`")
+    log(f"functions ready ({len(replaced)} replaced)")
     for t in cm.ALL_TABLES:
         if t in first:
             continue
