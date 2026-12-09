@@ -23,15 +23,15 @@ const NODES: FlowNode[] = [
   { id: "ade", x: 16, y: 288, ...SRC, step: 1, title: "Concur ADE", subtitle: "Attendee Detail Extract incl. HCP attendees", icon: <UsersRound {...IC} />, accent: ORANGE },
   { id: "appzen", x: 16, y: 380, ...SRC, step: 1, title: "AppZen", subtitle: "AI audit: risk score + flags per entry", icon: <Sparkles {...IC} />, accent: ORANGE },
   // Lane A — medallion + governance
-  { id: "bronze", x: 300, y: 156, step: 2, title: "Bronze", subtitle: "as landed · masked + row-filtered", icon: <Layers {...IC} />, accent: PRIMARY },
-  { id: "silver", x: 530, y: 156, step: 3, title: "Silver", subtitle: "conformed · USD · current manager chain", icon: <Layers {...IC} />, accent: PRIMARY },
-  { id: "gold", x: 760, y: 156, step: 4, title: "Gold", subtitle: "spend fact (allocation grain) · attendees · audit findings · org closure", w: 200, h: 100, icon: <Database {...IC} />, accent: PRIMARY },
-  { id: "uc", x: 1000, y: 156, step: 5, title: "Unity Catalog governance", subtitle: "column masks + org-hierarchy row filter on current_user()", w: 200, h: 100, icon: <ShieldCheck {...IC} />, accent: LAVA },
-  { id: "app", x: 1000, y: 340, step: 6, title: "This app", subtitle: "on-behalf-of-user SQL · same rule server-side for view as", w: 200, icon: <Eye {...IC} />, accent: VIOLET },
-  { id: "users", x: 760, y: 340, step: 7, title: "Users", subtitle: "managers: own + reportees · finance audit: all · PII only with PII_UNMASK", w: 200, h: 100, icon: <BadgeCheck {...IC} />, accent: VIOLET },
+  { id: "bronze", x: 290, y: 156, step: 2, title: "Bronze", subtitle: "as landed · masked + row-filtered", icon: <Layers {...IC} />, accent: PRIMARY },
+  { id: "silver", x: 556, y: 156, step: 3, title: "Silver", subtitle: "conformed · USD · current manager chain", icon: <Layers {...IC} />, accent: PRIMARY },
+  { id: "gold", x: 822, y: 156, step: 4, title: "Gold", subtitle: "spend fact (allocation grain) · attendees · audit findings · org closure", w: 200, h: 100, icon: <Database {...IC} />, accent: PRIMARY },
+  { id: "uc", x: 1072, y: 156, step: 5, title: "Unity Catalog governance", subtitle: "column masks + org-hierarchy row filter on current_user()", w: 200, h: 100, icon: <ShieldCheck {...IC} />, accent: LAVA },
+  { id: "app", x: 1072, y: 340, step: 6, title: "This app", subtitle: "on-behalf-of-user SQL · same rule server-side for view as", w: 200, icon: <Eye {...IC} />, accent: VIOLET },
+  { id: "users", x: 822, y: 340, step: 7, title: "Users", subtitle: "managers: own + reportees · finance audit: all · PII only with PII_UNMASK", w: 200, h: 100, icon: <BadgeCheck {...IC} />, accent: VIOLET },
   // Lane B — operational state + rebuild
-  { id: "lakebase", x: 1000, y: 500, step: 8, title: "Lakebase", subtitle: "dispositions + history · roles · outbox · parity runs", w: 200, icon: <Database {...IC} />, accent: TEAL },
-  { id: "job", x: 530, y: 500, step: 9, title: "Medallion job", subtitle: "rebuild silver + gold (admin)", icon: <RefreshCcw {...IC} />, accent: TEAL },
+  { id: "lakebase", x: 1072, y: 500, step: 8, title: "Lakebase", subtitle: "dispositions + history · roles · outbox · parity runs", w: 200, icon: <Database {...IC} />, accent: TEAL },
+  { id: "job", x: 556, y: 500, step: 9, title: "Medallion job", subtitle: "rebuild silver + gold (admin)", icon: <RefreshCcw {...IC} />, accent: TEAL },
 ];
 
 const EDGES: FlowEdge[] = [
@@ -40,9 +40,9 @@ const EDGES: FlowEdge[] = [
   { from: "dds", to: "bronze", color: ORANGE, dots: 2 },
   { from: "ade", to: "bronze", color: ORANGE, dots: 2 },
   { from: "appzen", to: "bronze", color: ORANGE, dots: 2 },
-  { from: "bronze", to: "silver", color: PRIMARY, dots: 2, label: "conform · USD" },
-  { from: "silver", to: "gold", color: PRIMARY, dots: 2, label: "allocation grain" },
-  { from: "gold", to: "uc", color: LAVA, dots: 2, label: "masks + filter" },
+  { from: "bronze", to: "silver", color: PRIMARY, dots: 2, label: "conform" },
+  { from: "silver", to: "gold", color: PRIMARY, dots: 2, label: "model" },
+  { from: "gold", to: "uc", color: LAVA, dots: 2, label: "govern" },
   { from: "uc", to: "app", fromSide: "bottom", toSide: "top", color: LAVA, dots: 3, label: "current_user()" },
   { from: "app", to: "users", fromSide: "left", toSide: "right", color: VIOLET, dots: 2 },
   { from: "app", to: "lakebase", fromSide: "bottom", toSide: "top", color: TEAL, dots: 3, label: "read + write" },
@@ -69,7 +69,7 @@ export default function HowItWorks() {
       <PageHeader icon={<Waypoints size={18} aria-hidden />} title="How It Works"
         subtitle="Workday, Concur (SAE, DDS, ADE) and AppZen merged into one governed spend model. Unity Catalog masks every PII column and filters rows by the Workday org structure, so a manager sees their own and all reportees' spend." />
       <Card className="!p-3 md:!p-4" testId="flow">
-        <FlowDiagram nodes={NODES} edges={EDGES} width={1216} height={600} />
+        <FlowDiagram nodes={NODES} edges={EDGES} width={1288} height={600} />
       </Card>
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5" data-testid="steps">
         {STEPS.map(([n, t, d], i) => (

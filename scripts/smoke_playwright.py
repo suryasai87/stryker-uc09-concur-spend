@@ -76,6 +76,7 @@ def main() -> int:
                 page.wait_for_load_state("networkidle", timeout=60000)
                 if after:
                     after()
+                page.wait_for_timeout(2200)  # let chart / flow entrance animations settle before the screenshot
                 synthetic = page.locator("[data-testid=source-pill][data-kind=synthetic]").count()
                 page.screenshot(path=os.path.join(SHOTS, f"{name}.png"))
                 ok = synthetic == 0 and len(errors) == n0
